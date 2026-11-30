@@ -90,11 +90,26 @@ const importNoteSchema = z.object({
   updatedAt: z.string().optional(),
 });
 
+const importFslSchema = z.object({
+  id: z.string().optional(),
+  title: z.string().trim().min(1).max(200),
+  type: z.enum(['FILM', 'SERIES', 'BOOK']).optional(),
+  status: z.enum(['PLANNED', 'IN_PROGRESS', 'DONE']).optional(),
+  review: z.string().max(20_000).optional(),
+  rating: z.number().int().min(0).max(10).nullable().optional(),
+  coverUrl: z.string().max(2000).optional(),
+  goalId: z.string().nullable().optional(),
+  noteId: z.string().nullable().optional(),
+  createdAt: z.string().optional(),
+  updatedAt: z.string().optional(),
+});
+
 const importDataSchema = z.object({
   mode: z.enum(['merge', 'replace']).default('merge'),
   pages: z.array(importPageSchema).max(500).default([]),
   goals: z.array(importGoalSchema).max(2000).default([]),
   notes: z.array(importNoteSchema).max(2000).default([]),
+  fslItems: z.array(importFslSchema).max(2000).default([]),
 });
 
 function publicSettings(user: User) {
@@ -205,7 +220,7 @@ export const exportData = asyncHandler(async (req: Request, res: Response) => {
   const userId = requireUserId(req);
   const user = await findUser(userId);
 
-  const [pages, goals, notes] = await Promise.all([
+  const [pages, goals, notes, fslItems] = await Promise.all([
     prisma.page.findMany({
       where: { userId },
       orderBy: { createdAt: 'asc' },
@@ -247,6 +262,23 @@ export const exportData = asyncHandler(async (req: Request, res: Response) => {
         updatedAt: true,
       },
     }),
+    prisma.fslItem.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'asc' },
+      select: {
+        id: true,
+        title: true,
+        type: true,
+        status: true,
+        review: true,
+        rating: true,
+        coverUrl: true,
+        goalId: true,
+        noteId: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    }),
   ]);
 
   const payload = {
@@ -258,10 +290,11 @@ export const exportData = asyncHandler(async (req: Request, res: Response) => {
       bio: user.bio,
       createdAt: user.createdAt,
     },
-    counts: { pages: pages.length, goals: goals.length, notes: notes.length },
+    counts: { pages: pages.length, goals: goals.length, notes: notes.length, fslItems: fslItems.length },
     pages,
     goals,
     notes,
+    fslItems,
   };
 
   const stamp = new Date().toISOString().slice(0, 10);
@@ -279,14 +312,16 @@ function safeDate(value?: string | null): Date | undefined {
 export const importData = asyncHandler(async (req: Request, res: Response) => {
   const userId = requireUserId(req);
   const data = importDataSchema.parse(req.body);
-  const hasContent = data.pages.length > 0 || data.goals.length > 0 || data.notes.length > 0;
+  const hasContent =
+    data.pages.length > 0 || data.goals.length > 0 || data.notes.length > 0 || data.fslItems.length > 0;
 
   if (!hasContent) {
-    throw new HttpError(400, 'O arquivo de importação não contém páginas, metas ou anotações.');
+    throw new HttpError(400, 'O arquivo de importação não contém dados para importar.');
   }
 
   const summary = await prisma.$transaction(async (tx) => {
     if (data.mode === 'replace') {
+      await tx.fslItem.deleteMany({ where: { userId } });
       await tx.goal.deleteMany({ where: { userId } });
       await tx.note.deleteMany({ where: { userId } });
       await tx.page.deleteMany({ where: { userId } });
@@ -299,6 +334,8 @@ export const importData = asyncHandler(async (req: Request, res: Response) => {
     const pageIdByTitle = new Map(existingPages.map((p) => [p.title.trim().toLowerCase(), p.id]));
     const pageIdByOldId = new Map<string, string>();
     const createdPageIds: string[] = [];
+    const goalIdByOldId = new Map<string, string>();
+    const noteIdByOldId = new Map<string, string>();
 
     for (const [index, page] of data.pages.entries()) {
       const title = page.title?.trim() || 'Sem título';
@@ -348,7 +385,7 @@ export const importData = asyncHandler(async (req: Request, res: Response) => {
         continue;
       }
 
-      await tx.goal.create({
+      const created = await tx.goal.create({
         data: {
           title: goal.title.trim(),
           description: goal.description ?? '',
@@ -360,14 +397,16 @@ export const importData = asyncHandler(async (req: Request, res: Response) => {
           ...(safeDate(goal.createdAt) ? { createdAt: safeDate(goal.createdAt) } : {}),
           ...(safeDate(goal.updatedAt) ? { updatedAt: safeDate(goal.updatedAt) } : {}),
         },
+        select: { id: true },
       });
+      if (typeof goal.id === 'string' && goal.id) goalIdByOldId.set(goal.id, created.id);
       importedGoals++;
     }
 
     let importedNotes = 0;
     for (const note of data.notes) {
       const pageId = resolvePageId(note);
-      await tx.note.create({
+      const created = await tx.note.create({
         data: {
           title: note.title?.trim() || 'Nova anotação',
           content: note.content ?? '',
@@ -378,8 +417,35 @@ export const importData = asyncHandler(async (req: Request, res: Response) => {
           ...(safeDate(note.createdAt) ? { createdAt: safeDate(note.createdAt) } : {}),
           ...(safeDate(note.updatedAt) ? { updatedAt: safeDate(note.updatedAt) } : {}),
         },
+        select: { id: true },
       });
+      if (typeof note.id === 'string' && note.id) noteIdByOldId.set(note.id, created.id);
       importedNotes++;
+    }
+
+    let importedFsl = 0;
+    for (const item of data.fslItems) {
+      const resolvedGoalId =
+        item.goalId ? goalIdByOldId.get(item.goalId) ?? (data.mode === 'merge' ? item.goalId : null) : null;
+      const resolvedNoteId =
+        item.noteId ? noteIdByOldId.get(item.noteId) ?? (data.mode === 'merge' ? item.noteId : null) : null;
+
+      await tx.fslItem.create({
+        data: {
+          title: item.title.trim(),
+          type: item.type ?? 'FILM',
+          status: item.status ?? 'PLANNED',
+          review: item.review ?? '',
+          rating: item.rating ?? null,
+          coverUrl: item.coverUrl ?? '',
+          userId,
+          goalId: resolvedGoalId,
+          noteId: resolvedNoteId,
+          ...(safeDate(item.createdAt) ? { createdAt: safeDate(item.createdAt) } : {}),
+          ...(safeDate(item.updatedAt) ? { updatedAt: safeDate(item.updatedAt) } : {}),
+        },
+      });
+      importedFsl++;
     }
 
     return {
@@ -388,6 +454,7 @@ export const importData = asyncHandler(async (req: Request, res: Response) => {
         pages: data.pages.length,
         goals: importedGoals,
         notes: importedNotes,
+        fslItems: importedFsl,
       },
       skipped: {
         goals: skippedGoals,
@@ -405,12 +472,13 @@ export const resetWorkspace = asyncHandler(async (req: Request, res: Response) =
   const userId = requireUserId(req);
 
   await prisma.$transaction([
+    prisma.fslItem.deleteMany({ where: { userId } }),
     prisma.goal.deleteMany({ where: { userId } }),
     prisma.note.deleteMany({ where: { userId } }),
     prisma.page.deleteMany({ where: { userId } }),
   ]);
 
-  res.json({ message: 'Workspace limpo. Páginas, metas e anotações foram removidas.' });
+  res.json({ message: 'Workspace limpo. Páginas, metas, anotações e FSL foram removidos.' });
 });
 
 export const deleteAccount = asyncHandler(async (req: Request, res: Response) => {

@@ -5,6 +5,7 @@ import pageRoutes from './pageRoutes';
 import goalRoutes from './goalRoutes';
 import noteRoutes from './noteRoutes';
 import boardRoutes from './boardRoutes';
+import fslRoutes from './fslRoutes';
 import settingsRoutes from './settingsRoutes';
 import { getDashboard } from '../controllers/dashboardController';
 
@@ -15,6 +16,7 @@ router.use('/pages', requireAuth, pageRoutes);
 router.use('/goals', requireAuth, goalRoutes);
 router.use('/notes', requireAuth, noteRoutes);
 router.use('/boards', requireAuth, boardRoutes);
+router.use('/fsl', requireAuth, fslRoutes);
 router.use('/settings', requireAuth, settingsRoutes);
 router.get('/dashboard', requireAuth, getDashboard);
 
