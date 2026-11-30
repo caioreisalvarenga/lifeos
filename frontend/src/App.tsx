@@ -5,6 +5,7 @@ import { useAuthStore } from './store/auth';
 import { AppLayout } from './layouts/AppLayout';
 import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { OpportunitiesPage } from './pages/OpportunitiesPage';
 import { TrelloPage } from './pages/TrelloPage';
 import { TrelloBoardPage } from './pages/TrelloBoardPage';
 import { PagesPage } from './pages/PagesPage';
@@ -67,6 +68,7 @@ export default function App() {
         <Route element={<RequireAuth />}>
           <Route element={<AppLayout />}>
             <Route index element={<DashboardPage />} />
+            <Route path="opportunities" element={<OpportunitiesPage />} />
             <Route path="trello" element={<TrelloPage />} />
             <Route path="trello/:boardId" element={<TrelloBoardPage />} />
             <Route path="pages" element={<PagesPage />} />

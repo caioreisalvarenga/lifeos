@@ -469,6 +469,10 @@ export function Sidebar({ open, onClose }: SidebarProps) {
             ) : null}
           </li>
         </ul>
+
+        <p className="mb-1 mt-4 px-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-faint">
+          Opportunities
+        </p>
       </nav>
 
       <div className="border-t border-line p-3">
