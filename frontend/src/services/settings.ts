@@ -24,6 +24,7 @@ export interface ImportBackupResult {
     pages: number;
     goals: number;
     notes: number;
+    fslItems?: number;
   };
   skipped: {
     goals: number;

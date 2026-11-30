@@ -25,6 +25,7 @@ import {
 import { api } from '../lib/api';
 import { settingsService } from '../services/settings';
 import { useAuthStore } from '../store/auth';
+import { useFslStore } from '../store/fsl';
 import { useGoalsStore } from '../store/goals';
 import { useNotesStore } from '../store/notes';
 import { usePagesStore } from '../store/pages';
@@ -469,16 +470,19 @@ export function SettingsPage() {
       usePagesStore.getState().reset();
       useNotesStore.getState().reset();
       useGoalsStore.getState().reset();
+      useFslStore.getState().reset();
       await Promise.allSettled([
         usePagesStore.getState().fetchPages({ force: true }),
         useNotesStore.getState().fetchNotes({ force: true }),
         useGoalsStore.getState().fetchGoals({ force: true }),
+        useFslStore.getState().fetchItems({ force: true }),
       ]);
 
       const skippedGoals = result.skipped?.goals ? ` (${result.skipped.goals} meta(s) ignorada(s) por falta de página)` : '';
+      const fslCount = result.imported.fslItems ?? 0;
       setSectionFeedback('data', {
         type: 'success',
-        text: `Importação concluída: ${result.imported.pages} página(s), ${result.imported.goals} meta(s), ${result.imported.notes} anotação(ões).${skippedGoals}`,
+        text: `Importação concluída: ${result.imported.pages} página(s), ${result.imported.goals} meta(s), ${result.imported.notes} anotação(ões), ${fslCount} item(ns) FSL.${skippedGoals}`,
       });
     } catch (error) {
       setSectionFeedback('data', {
@@ -499,10 +503,12 @@ export function SettingsPage() {
       await settingsService.resetWorkspace();
       usePagesStore.getState().reset();
       useNotesStore.getState().reset();
+      useGoalsStore.getState().reset();
+      useFslStore.getState().reset();
       setResetModalOpen(false);
       setSectionFeedback('data', {
         type: 'success',
-        text: 'Workspace limpo. Todas as páginas, metas e anotações foram removidas.',
+        text: 'Workspace limpo. Páginas, metas, anotações e FSL foram removidos.',
       });
     } catch (error) {
       setSectionFeedback('data', {
@@ -527,6 +533,8 @@ export function SettingsPage() {
       await settingsService.deleteAccount(deletePassword);
       usePagesStore.getState().reset();
       useNotesStore.getState().reset();
+      useGoalsStore.getState().reset();
+      useFslStore.getState().reset();
       logout();
       navigate('/login', { replace: true });
     } catch (error) {
@@ -1058,13 +1066,13 @@ export function SettingsPage() {
               <SectionCard
                 icon={Download}
                 title="Exportar seus dados"
-                description="Baixe uma cópia de todas as suas páginas, metas e anotações em JSON."
+                description="Baixe uma cópia de todas as suas páginas, metas, anotações e FSL em JSON."
               >
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="text-xs leading-relaxed text-faint">
                     <p className="font-medium text-muted">Backup completo</p>
                     <p className="mt-0.5">
-                      O arquivo inclui dados da conta, páginas, metas e anotações.
+                      O arquivo inclui dados da conta, páginas, metas, anotações e FSL.
                     </p>
                   </div>
                   <Button variant="secondary" onClick={handleExport} loading={exporting}>
@@ -1087,7 +1095,7 @@ export function SettingsPage() {
                     <div className="text-xs leading-relaxed text-faint">
                       <p className="font-medium text-muted">Backup JSON</p>
                       <p className="mt-0.5">
-                        Importa páginas, metas e anotações de um arquivo <code className="rounded bg-black/5 px-1 py-0.5 dark:bg-white/10">.json</code> exportado aqui.
+                        Importa páginas, metas, anotações e FSL de um arquivo <code className="rounded bg-black/5 px-1 py-0.5 dark:bg-white/10">.json</code> exportado aqui.
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -1113,7 +1121,7 @@ export function SettingsPage() {
                   </div>
                   <p className="text-[11px] leading-relaxed text-faint">
                     {importMode === 'replace'
-                      ? 'Substituir tudo remove páginas, metas e anotações atuais antes de importar.'
+                      ? 'Substituir tudo remove páginas, metas, anotações e FSL atuais antes de importar.'
                       : 'Mesclar mantém seus dados atuais e adiciona o conteúdo do backup.'}
                   </p>
                   <input
@@ -1156,7 +1164,7 @@ export function SettingsPage() {
               <SectionCard
                 icon={RotateCcw}
                 title="Repor workspace"
-                description="Remove todas as páginas, metas e anotações, mantendo sua conta."
+                description="Remove todas as páginas, metas, anotações e FSL, mantendo sua conta."
                 tone="danger"
               >
                 <div className="flex flex-wrap items-center justify-between gap-4">
@@ -1272,7 +1280,7 @@ export function SettingsPage() {
         open={resetModalOpen}
         onClose={() => (resetting ? undefined : setResetModalOpen(false))}
         title="Limpar workspace?"
-        description="Todas as páginas, metas e anotações serão removidas permanentemente."
+        description="Todas as páginas, metas, anotações e FSL serão removidos permanentemente."
         footer={
           <>
             <Button
@@ -1323,7 +1331,7 @@ export function SettingsPage() {
           <div className="flex items-start gap-2.5 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-xs leading-relaxed text-red-600 dark:text-red-400">
             <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
             <p>
-              Todas as suas páginas, metas e anotações serão apagadas junto com a conta. Não há como
+              Todas as suas páginas, metas, anotações e FSL serão apagados junto com a conta. Não há como
               recuperar depois.
             </p>
           </div>

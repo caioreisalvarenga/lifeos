@@ -15,6 +15,7 @@ const SHORTCUTS = [
   { keys: ['g', 'p'], description: 'Ir para Páginas' },
   { keys: ['g', 'n'], description: 'Ir para Anotações' },
   { keys: ['g', 'm'], description: 'Ir para Metas' },
+  { keys: ['g', 'f'], description: 'Ir para FSL' },
   { keys: ['g', 't'], description: 'Ir para Trello' },
   { keys: ['g', 's'], description: 'Ir para Configurações' },
   { keys: ['Delete'], description: 'Excluir item focado (página/anotação/meta)' },
@@ -91,6 +92,7 @@ export function AppLayout() {
           p: { to: '/pages', label: 'Páginas' },
           n: { to: '/notes', label: 'Anotações' },
           m: { to: '/goals', label: 'Metas' },
+          f: { to: '/fsl', label: 'FSL' },
           t: { to: '/trello', label: 'Trello' },
           s: { to: '/settings', label: 'Configurações' },
         };

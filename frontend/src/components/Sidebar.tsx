@@ -5,6 +5,7 @@ import {
   Files,
   House,
   Kanban,
+  Library,
   Loader2,
   LogOut,
   Pin,
@@ -15,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuthStore } from '../store/auth';
+import { useFslStore } from '../store/fsl';
 import { useGoalsStore } from '../store/goals';
 import { useNotesStore } from '../store/notes';
 import { usePagesStore } from '../store/pages';
@@ -52,15 +54,22 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   const fetchGoals = useGoalsStore((state) => state.fetchGoals);
   const createGoal = useGoalsStore((state) => state.createGoal);
 
+  const fslItems = useFslStore((state) => state.items);
+  const fetchFslItems = useFslStore((state) => state.fetchItems);
+  const createFslItem = useFslStore((state) => state.createItem);
+
   const [pagesOpen, setPagesOpen] = useState(location.pathname.startsWith('/pages'));
   const [notesOpen, setNotesOpen] = useState(location.pathname.startsWith('/notes'));
   const [goalsOpen, setGoalsOpen] = useState(location.pathname.startsWith('/goals'));
+  const [fslOpen, setFslOpen] = useState(location.pathname.startsWith('/fsl'));
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [creatingNote, setCreatingNote] = useState(false);
   const [noteError, setNoteError] = useState<string | null>(null);
   const [creatingGoal, setCreatingGoal] = useState(false);
   const [goalError, setGoalError] = useState<string | null>(null);
+  const [creatingFsl, setCreatingFsl] = useState(false);
+  const [fslError, setFslError] = useState<string | null>(null);
 
   useEffect(() => {
     void fetchPages();
@@ -75,6 +84,10 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   }, [fetchGoals]);
 
   useEffect(() => {
+    void fetchFslItems();
+  }, [fetchFslItems]);
+
+  useEffect(() => {
     if (location.pathname.startsWith('/pages')) {
       setPagesOpen(true);
     }
@@ -85,6 +98,10 @@ export function Sidebar({ open, onClose }: SidebarProps) {
 
     if (location.pathname.startsWith('/goals')) {
       setGoalsOpen(true);
+    }
+
+    if (location.pathname.startsWith('/fsl')) {
+      setFslOpen(true);
     }
   }, [location.pathname]);
 
@@ -193,6 +210,36 @@ export function Sidebar({ open, onClose }: SidebarProps) {
       setGoalError(getErrorMessage(createError, 'Não foi possível criar a meta.'));
     } finally {
       setCreatingGoal(false);
+    }
+  }
+
+  const fslActive = location.pathname.startsWith('/fsl');
+  const fslMenuVisible = fslItems.length > 0;
+
+  function handleFslMenu() {
+    if (!fslMenuVisible) {
+      navigate('/fsl');
+      onClose();
+      return;
+    }
+    const next = !fslOpen;
+    setFslOpen(next);
+    if (next) navigate('/fsl');
+    onClose();
+  }
+
+  async function handleCreateFsl() {
+    setCreatingFsl(true);
+    setFslError(null);
+    try {
+      const created = await createFslItem({ title: 'Novo item', type: 'FILM', status: 'PLANNED' });
+      setFslOpen(true);
+      navigate(`/fsl/${created.id}`);
+      onClose();
+    } catch (createError) {
+      setFslError(getErrorMessage(createError, 'Não foi possível criar o item.'));
+    } finally {
+      setCreatingFsl(false);
     }
   }
 
@@ -465,6 +512,83 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                 </button>
 
                 {goalError ? <p className="px-2 py-1 text-[10px] text-red-500">{goalError}</p> : null}
+              </div>
+            ) : null}
+          </li>
+
+          <li>
+            {fslMenuVisible ? (
+              <button
+                type="button"
+                onClick={handleFslMenu}
+                aria-expanded={fslOpen}
+                aria-controls="sidebar-fsl"
+                className={cn(navLinkClass({ isActive: fslActive }), 'w-full text-left')}
+              >
+                <Library className="h-4 w-4 shrink-0" />
+                FSL
+                <span className="ml-auto rounded bg-black/5 px-1.5 py-0.5 text-[10px] tabular-nums text-faint dark:bg-white/10">
+                  {fslItems.length}
+                </span>
+                <ChevronDown
+                  className={cn(
+                    'h-3.5 w-3.5 shrink-0 text-faint transition-transform',
+                    fslOpen && 'rotate-180',
+                  )}
+                />
+              </button>
+            ) : (
+              <NavLink to="/fsl" onClick={onClose} className={navLinkClass}>
+                <Library className="h-4 w-4 shrink-0" />
+                FSL
+              </NavLink>
+            )}
+
+            {fslMenuVisible && fslOpen ? (
+              <div id="sidebar-fsl" className="ml-3 mt-1 space-y-0.5 border-l border-line pl-2">
+                {fslItems.map((item) => {
+                  const dot =
+                    item.type === 'FILM'
+                      ? 'bg-rose-400'
+                      : item.type === 'SERIES'
+                        ? 'bg-sky-400'
+                        : 'bg-emerald-400';
+                  return (
+                    <NavLink
+                      key={item.id}
+                      to={`/fsl/${item.id}`}
+                      onClick={onClose}
+                      className={({ isActive }) =>
+                        cn(
+                          'flex items-center gap-2 rounded-md px-2 py-1.5 text-[12.5px] transition-colors',
+                          isActive
+                            ? 'bg-line/50 text-ink'
+                            : 'text-muted hover:bg-line/30 hover:text-ink',
+                        )
+                      }
+                      title={item.title}
+                    >
+                      <span className={cn('h-2 w-2 shrink-0 rounded-full', dot)} />
+                      <span className="truncate">{item.title}</span>
+                    </NavLink>
+                  );
+                })}
+
+                <button
+                  type="button"
+                  onClick={handleCreateFsl}
+                  disabled={creatingFsl}
+                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[12.5px] text-muted transition-colors hover:bg-line/30 hover:text-ink disabled:opacity-60"
+                >
+                  {creatingFsl ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Plus className="h-3.5 w-3.5" />
+                  )}
+                  {creatingFsl ? 'Criando…' : 'Novo item'}
+                </button>
+
+                {fslError ? <p className="px-2 py-1 text-[10px] text-red-500">{fslError}</p> : null}
               </div>
             ) : null}
           </li>

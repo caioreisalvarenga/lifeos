@@ -142,6 +142,36 @@ export interface AppSettings {
   notifications: SettingsNotifications;
 }
 
+export type FslType = 'FILM' | 'SERIES' | 'BOOK';
+export type FslStatus = 'PLANNED' | 'IN_PROGRESS' | 'DONE';
+
+export interface FslItem {
+  id: string;
+  title: string;
+  type: FslType;
+  status: FslStatus;
+  review: string;
+  rating: number | null;
+  coverUrl: string;
+  goalId: string | null;
+  noteId: string | null;
+  goal?: { id: string; title: string; status: GoalStatus } | null;
+  note?: { id: string; title: string; color: NoteColor } | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FslInput {
+  title?: string;
+  type?: FslType;
+  status?: FslStatus;
+  review?: string;
+  rating?: number | null;
+  coverUrl?: string;
+  goalId?: string | null;
+  noteId?: string | null;
+}
+
 export type BoardColor = 'indigo' | 'blue' | 'emerald' | 'amber' | 'rose' | 'violet' | 'slate';
 
 export interface BoardSummary {

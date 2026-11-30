@@ -6,6 +6,8 @@ import { AppLayout } from './layouts/AppLayout';
 import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { OpportunitiesPage } from './pages/OpportunitiesPage';
+import { FslPage } from './pages/FslPage';
+import { FslEditorPage } from './pages/FslEditorPage';
 import { TrelloPage } from './pages/TrelloPage';
 import { TrelloBoardPage } from './pages/TrelloBoardPage';
 import { PagesPage } from './pages/PagesPage';
@@ -77,6 +79,8 @@ export default function App() {
             <Route path="notes/:noteId" element={<NoteEditorPage />} />
             <Route path="goals" element={<GoalsPage />} />
             <Route path="goals/:goalId" element={<GoalEditorPage />} />
+            <Route path="fsl" element={<FslPage />} />
+            <Route path="fsl/:itemId" element={<FslEditorPage />} />
             <Route path="settings" element={<SettingsPage />} />
           </Route>
         </Route>
