@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Target, Trash2 } from 'lucide-react';
+import { Target, Trash2 } from 'lucide-react';
 import type { PageSummary } from '../types';
 import { averageProgress, cn, timeAgo } from '../lib/utils';
 import { ProgressBar } from './ProgressBar';
@@ -25,7 +25,6 @@ export function PageCard({ page, onDelete }: { page: PageSummary; onDelete?: (pa
           <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-canvas/70 text-xl shadow-sm">
             {page.icon}
           </span>
-          <ArrowUpRight className="mt-1 hidden h-4 w-4 text-faint transition-opacity group-hover:opacity-100 sm:block sm:opacity-0" />
         </div>
 
         <h3 className="mt-4 line-clamp-2 text-[15px] font-semibold leading-snug tracking-tight text-ink">

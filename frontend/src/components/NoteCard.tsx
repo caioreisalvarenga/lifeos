@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Pin, StickyNote, Trash2 } from 'lucide-react';
+import { Pin, StickyNote, Trash2 } from 'lucide-react';
 import type { Note } from '../types';
 import { NOTE_COLOR_META, cn, timeAgo } from '../lib/utils';
 
@@ -41,7 +41,6 @@ export function NoteCard({ note, onDelete, compact = false, showPage = true }: N
               {` · ${timeAgo(note.updatedAt)}`}
             </span>
           </span>
-          <ArrowUpRight className="mt-0.5 h-3 w-3 shrink-0 text-faint opacity-0 transition-opacity group-hover:opacity-100" />
         </Link>
 
         {onDelete ? (
@@ -88,7 +87,6 @@ export function NoteCard({ note, onDelete, compact = false, showPage = true }: N
                 Fixada
               </span>
             ) : null}
-            <ArrowUpRight className="mt-1 hidden h-4 w-4 text-faint transition-opacity group-hover:opacity-100 sm:block sm:opacity-0" />
           </div>
         </div>
 
