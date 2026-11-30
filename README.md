@@ -14,9 +14,10 @@ Interface minimalista em blocos, dark mode nativo, editor de texto rico com chec
 - **Editor de blocos** (Tiptap) com títulos H1/H2/H3, negrito, itálico, riscado, código, listas, listas de checkbox, citações, undo/redo e **formatação automática**.
 - **Autosave** do conteúdo e do título (com indicador "Salvando… / Tudo salvo").
 - **Metas vinculadas a páginas**: título, descrição, status (Pendente / Em progresso / Concluído), progresso 0–100, data limite e **importação/exportação CSV/PDF**.
+- **FSL (Filmes, Séries e Livros)**: menu no Workspace para organizar o que assistir/ler, com tipo, status, nota, review, vínculo opcional a **meta ou anotação** (ou solto) e **capa/poster buscado automaticamente** na internet (iTunes Search para filmes/séries, Open Library para livros, sem API key).
 - **Opportunities**: seção dedicada no menu para oportunidades de ganhar dinheiro (em evolução).
-- **Importação de backup JSON** nas Configurações, com modo **Mesclar** ou **Substituir tudo**, validação e remapeamento de relações no backend.
-- **Atalhos de teclado** globais (`Ctrl/Cmd+S`, `?`, `g+d/p/n/m/t/s`) e **Delete/Backspace** para excluir item focado em páginas/anotações/metas.
+- **Importação de backup JSON** nas Configurações, com modo **Mesclar** ou **Substituir tudo**, validação e remapeamento de relações no backend (inclui FSL).
+- **Atalhos de teclado** globais (`Ctrl/Cmd+S`, `?`, `g+d/p/n/m/f/t/s`) e **Delete/Backspace** para excluir item focado em páginas/anotações/metas/FSL.
 - **Feedbacks visuais** com toasts de sucesso/erro/info e feedbacks inline nas ações.
 - **Dark Mode padrão + Light Mode**, persistido no navegador e alternável na sidebar e na tela de login.
 - **Configurações completas**: perfil, alteração de senha, aparência, preferências, notificações, exportação/importação JSON, limpeza de workspace, exclusão de conta e sobre o sistema.
@@ -47,12 +48,12 @@ lifeos/
 │   │   └── seed.js
 │   ├── src/
 │   │   ├── config/          # variáveis de ambiente
-│   │   ├── controllers/     # auth, pages, goals, notes, settings, dashboard
+│   │   ├── controllers/     # auth, pages, goals, notes, fsl, settings, dashboard
 │   │   ├── lib/             # Prisma Client
 │   │   ├── middlewares/     # auth JWT e error handler
 │   │   ├── routes/          # rotas REST
 │   │   ├── types/           # augmentação do Express
-│   │   ├── utils/           # jwt, erros, asyncHandler
+│   │   ├── utils/           # jwt, erros, asyncHandler, fetchCover
 │   │   ├── app.ts
 │   │   └── index.ts
 │   ├── Dockerfile
@@ -62,9 +63,9 @@ lifeos/
 │   │   ├── components/      # UI, cards, modais, editor, toasts, import/export
 │   │   ├── layouts/         # AppLayout com sidebar e atalhos globais
 │   │   ├── lib/             # axios, helpers, exportImport, format
-│   │   ├── pages/           # Login, Dashboard, Opportunities, Páginas, Anotações, Metas, Editores, Configurações, 404
+│   │   ├── pages/           # Login, Dashboard, Opportunities, Páginas, Anotações, Metas, FSL, Editores, Configurações, 404
 │   │   ├── services/        # chamadas à API
-│   │   ├── store/           # Zustand (auth, pages, goals, notes, theme, toast)
+│   │   ├── store/           # Zustand (auth, pages, goals, notes, fsl, theme, toast)
 │   │   ├── types/
 │   │   ├── App.tsx
 │   │   └── index.css
@@ -174,7 +175,7 @@ No frontend: `npm run dev`, `npm run build`, `npm run preview`, `npm run typeche
 
 ## 🔌 API REST
 
-Todas as rotas de páginas, anotações, metas e dashboard exigem:
+Todas as rotas de páginas, anotações, metas, FSL e dashboard exigem:
 
 ```http
 Authorization: Bearer <token>
@@ -221,9 +222,9 @@ O campo `content` armazena o JSON do editor Tiptap serializado como string.
 | `POST` | `/api/settings/password` | Altera senha (senha atual + nova + confirmação) |
 | `PATCH` | `/api/settings/preferences` | Atualiza idioma, fuso, início da semana e formato de data |
 | `PATCH` | `/api/settings/notifications` | Atualiza preferências de notificação |
-| `GET` | `/api/settings/export` | Exporta conta, páginas, metas e anotações em JSON |
+| `GET` | `/api/settings/export` | Exporta conta, páginas, metas, anotações e FSL em JSON |
 | `POST` | `/api/settings/import` | Importa backup JSON (modo `merge` ou `replace`) |
-| `POST` | `/api/settings/reset` | Limpa páginas, metas e anotações do workspace |
+| `POST` | `/api/settings/reset` | Limpa páginas, metas, anotações e FSL do workspace |
 | `DELETE` | `/api/settings/account` | Exclui conta permanentemente (confirmação por senha) |
 
 ### Metas
@@ -236,6 +237,18 @@ O campo `content` armazena o JSON do editor Tiptap serializado como string.
 | `DELETE` | `/api/goals/:id` | Exclui meta |
 
 Status aceitos: `PENDING`, `IN_PROGRESS`, `DONE`.
+
+### FSL (Filmes, Séries e Livros)
+
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| `GET` | `/api/fsl?type=&status=&goalId=&noteId=&standalone=` | Lista itens FSL com filtros opcionais |
+| `POST` | `/api/fsl` | Cria item (`title`, `type`, `status`, `review`, `rating`, `coverUrl`, `goalId`, `noteId`) |
+| `GET` | `/api/fsl/:id` | Retorna um item FSL |
+| `PUT` | `/api/fsl/:id` | Atualiza item e vínculos |
+| `DELETE` | `/api/fsl/:id` | Exclui item |
+
+Tipos: `FILM`, `SERIES`, `BOOK`. Status: `PLANNED`, `IN_PROGRESS`, `DONE`. `goalId` e `noteId` são opcionais (item pode ficar solto). A capa (`coverUrl`) é preenchida automaticamente pelo backend quando ausente.
 
 ### Dashboard
 
@@ -260,8 +273,9 @@ curl -X POST http://localhost:4000/api/auth/login \
 - **Page**: `id`, `title`, `icon`, `content` (JSON do editor), `userId`, timestamps.
 - **Note**: `id`, `title`, `content`, `color`, `pinned`, `pageId` (opcional), `userId`, timestamps.
 - **Goal**: `id`, `title`, `description`, `status`, `progress`, `dueDate`, `userId`, `pageId`, timestamps.
+- **FslItem**: `id`, `title`, `type`, `status`, `review`, `rating`, `coverUrl`, `goalId` (opcional), `noteId` (opcional), `userId`, timestamps.
 
-Relações com `onDelete: Cascade`: excluir uma página remove suas metas e anotações; excluir um usuário remove páginas, anotações e metas. Todas as consultas filtram pelo usuário autenticado.
+Relações com `onDelete: Cascade` para entidades principais do usuário. `FslItem.goalId/noteId` usam `SetNull`: excluir meta/anotação não remove o item FSL, apenas desvincula. Todas as consultas filtram pelo usuário autenticado.
 
 ---
 
@@ -323,9 +337,10 @@ O restante do código (controllers, services e frontend) continua funcionando.
 - Build de produção do backend (`tsc`) e frontend (`tsc -b && vite build`).
 - `tsc --noEmit` no backend e frontend sem erros após as últimas alterações.
 - Docker Compose rebuild com cache limpo (`docker compose build --no-cache`) e subida dos serviços com healthcheck OK.
-- Fluxo completo da API: login, rotas protegidas, CRUD de páginas/anotações/metas, dashboard, configurações e exportação/importação de backup JSON.
-- Importação/exportação CSV/PDF em páginas, anotações e metas; importação de backup JSON com modo `merge/replace`.
-- Atalhos de teclado globais, Delete/Backspace em itens focados, formatação automática e feedbacks toast/inline implementados.
+- Fluxo completo da API: login, rotas protegidas, CRUD de páginas/anotações/metas/FSL, dashboard, configurações e exportação/importação de backup JSON.
+- Importação/exportação CSV/PDF em páginas, anotações e metas; importação de backup JSON com modo `merge/replace` incluindo FSL.
+- FSL com vínculo opcional a metas/anotações ou solto, e capa/poster buscada automaticamente (iTunes/Open Library, sem API key).
+- Atalhos de teclado globais (incluindo `g+f` para FSL), Delete/Backspace em itens focados, formatação automática e feedbacks toast/inline implementados.
 
 ### Dependências
 
