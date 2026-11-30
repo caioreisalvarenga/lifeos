@@ -9,13 +9,17 @@ Interface minimalista em blocos, dark mode nativo, editor de texto rico com chec
 ## ✨ Funcionalidades
 
 - **Dashboard enxuto** com acesso rápido às páginas, anotações e metas criadas.
-- **Páginas** com criação, busca, listagem, edição e exclusão.
-- **Anotações avulsas e por página** com lista e editor próprios, autosave, busca, cor, fixação e vínculo opcional a uma página.
-- **Editor de blocos** (Tiptap) com títulos H1/H2/H3, negrito, itálico, riscado, código, listas, listas de checkbox, citações e undo/redo.
-- **Autosave** do conteúdo e do título da página (com indicador "Salvando… / Tudo salvo").
-- **Metas vinculadas a páginas**: título, descrição, status (Pendente / Em progresso / Concluído), progresso 0–100 e data limite.
+- **Páginas** com criação, busca, listagem, edição, exclusão e **importação/exportação CSV/PDF**.
+- **Anotações avulsas e por página** com lista e editor próprios, autosave, busca, cor, fixação, vínculo opcional a uma página e **importação/exportação CSV/PDF**.
+- **Editor de blocos** (Tiptap) com títulos H1/H2/H3, negrito, itálico, riscado, código, listas, listas de checkbox, citações, undo/redo e **formatação automática**.
+- **Autosave** do conteúdo e do título (com indicador "Salvando… / Tudo salvo").
+- **Metas vinculadas a páginas**: título, descrição, status (Pendente / Em progresso / Concluído), progresso 0–100, data limite e **importação/exportação CSV/PDF**.
+- **Opportunities**: seção dedicada no menu para oportunidades de ganhar dinheiro (em evolução).
+- **Importação de backup JSON** nas Configurações, com modo **Mesclar** ou **Substituir tudo**, validação e remapeamento de relações no backend.
+- **Atalhos de teclado** globais (`Ctrl/Cmd+S`, `?`, `g+d/p/n/m/t/s`) e **Delete/Backspace** para excluir item focado em páginas/anotações/metas.
+- **Feedbacks visuais** com toasts de sucesso/erro/info e feedbacks inline nas ações.
 - **Dark Mode padrão + Light Mode**, persistido no navegador e alternável na sidebar e na tela de login.
-- **Configurações completas**: perfil, alteração de senha, aparência, preferências (idioma, fuso, semana, formato de data), notificações, exportação JSON, limpeza de workspace, exclusão de conta e sobre o sistema.
+- **Configurações completas**: perfil, alteração de senha, aparência, preferências, notificações, exportação/importação JSON, limpeza de workspace, exclusão de conta e sobre o sistema.
 - **Autenticação JWT** com registro, login e sessão persistida.
 - **API REST** com ownership por usuário, validação com Zod e tratamento central de erros.
 - **Docker Compose** com frontend (Nginx), backend (Node) e volume persistente para o SQLite.
@@ -43,7 +47,7 @@ lifeos/
 │   │   └── seed.js
 │   ├── src/
 │   │   ├── config/          # variáveis de ambiente
-│   │   ├── controllers/     # auth, pages, goals, notes, dashboard
+│   │   ├── controllers/     # auth, pages, goals, notes, settings, dashboard
 │   │   ├── lib/             # Prisma Client
 │   │   ├── middlewares/     # auth JWT e error handler
 │   │   ├── routes/          # rotas REST
@@ -55,12 +59,12 @@ lifeos/
 │   └── package.json
 ├── frontend/
 │   ├── src/
-│   │   ├── components/      # UI, metas, anotações, editor
-│   │   ├── layouts/         # AppLayout com sidebar
-│   │   ├── lib/             # axios, helpers
-│   │   ├── pages/           # Login, Dashboard, Páginas, Anotações, Editores, Configurações, 404
+│   │   ├── components/      # UI, cards, modais, editor, toasts, import/export
+│   │   ├── layouts/         # AppLayout com sidebar e atalhos globais
+│   │   ├── lib/             # axios, helpers, exportImport, format
+│   │   ├── pages/           # Login, Dashboard, Opportunities, Páginas, Anotações, Metas, Editores, Configurações, 404
 │   │   ├── services/        # chamadas à API
-│   │   ├── store/           # Zustand (auth, pages, theme)
+│   │   ├── store/           # Zustand (auth, pages, goals, notes, theme, toast)
 │   │   ├── types/
 │   │   ├── App.tsx
 │   │   └── index.css
@@ -218,6 +222,7 @@ O campo `content` armazena o JSON do editor Tiptap serializado como string.
 | `PATCH` | `/api/settings/preferences` | Atualiza idioma, fuso, início da semana e formato de data |
 | `PATCH` | `/api/settings/notifications` | Atualiza preferências de notificação |
 | `GET` | `/api/settings/export` | Exporta conta, páginas, metas e anotações em JSON |
+| `POST` | `/api/settings/import` | Importa backup JSON (modo `merge` ou `replace`) |
 | `POST` | `/api/settings/reset` | Limpa páginas, metas e anotações do workspace |
 | `DELETE` | `/api/settings/account` | Exclui conta permanentemente (confirmação por senha) |
 
@@ -316,11 +321,11 @@ O restante do código (controllers, services e frontend) continua funcionando.
 ## 🧪 O que já foi validado
 
 - Build de produção do backend (`tsc`) e frontend (`tsc -b && vite build`).
-- Seed idempotente do SQLite.
-- Fluxo completo da API: login, rotas protegidas, CRUD de páginas, CRUD de anotações, CRUD de metas, dashboard, registro, validações Zod e rejeição de credenciais inválidas.
-- Navegação real em Chrome headless: login demo, dashboard, Páginas, Anotações, editores, autosave persistindo após reload, criação de meta/página/anotação e tema claro/escuro.
-- Layout responsivo (desktop e mobile) sem erros de console.
-- `docker compose build`, healthcheck, SPA fallback e proxy Nginx `/api` testados de ponta a ponta.
+- `tsc --noEmit` no backend e frontend sem erros após as últimas alterações.
+- Docker Compose rebuild com cache limpo (`docker compose build --no-cache`) e subida dos serviços com healthcheck OK.
+- Fluxo completo da API: login, rotas protegidas, CRUD de páginas/anotações/metas, dashboard, configurações e exportação/importação de backup JSON.
+- Importação/exportação CSV/PDF em páginas, anotações e metas; importação de backup JSON com modo `merge/replace`.
+- Atalhos de teclado globais, Delete/Backspace em itens focados, formatação automática e feedbacks toast/inline implementados.
 
 ### Dependências
 
