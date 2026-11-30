@@ -1,0 +1,209 @@
+import axios from 'axios';
+import clsx, { type ClassValue } from 'clsx';
+import type { BoardColor, GoalStatus, NoteColor } from '../types';
+
+export function cn(...inputs: ClassValue[]) {
+  return clsx(inputs);
+}
+
+export function getErrorMessage(error: unknown, fallback = 'Algo deu errado. Tente novamente.') {
+  if (axios.isAxiosError(error)) {
+    const data = error.response?.data as { message?: string } | undefined;
+    if (data?.message) return data.message;
+    if (error.code === 'ECONNABORTED') return 'A requisição demorou demais. Tente novamente.';
+    if (!error.response) return 'Não foi possível conectar ao servidor.';
+  }
+  if (error instanceof Error && error.message) return error.message;
+  return fallback;
+}
+
+export const GOAL_STATUS_META: Record<
+  GoalStatus,
+  { label: string; badge: string; dot: string }
+> = {
+  PENDING: {
+    label: 'Pendente',
+    badge: 'bg-amber-500/10 text-amber-700 ring-amber-500/20 dark:text-amber-400',
+    dot: 'bg-amber-500',
+  },
+  IN_PROGRESS: {
+    label: 'Em progresso',
+    badge: 'bg-sky-500/10 text-sky-700 ring-sky-500/20 dark:text-sky-400',
+    dot: 'bg-sky-500',
+  },
+  DONE: {
+    label: 'Concluído',
+    badge: 'bg-emerald-500/10 text-emerald-700 ring-emerald-500/20 dark:text-emerald-400',
+    dot: 'bg-emerald-500',
+  },
+};
+
+export const STATUS_OPTIONS: { value: GoalStatus; label: string }[] = [
+  { value: 'PENDING', label: 'Pendente' },
+  { value: 'IN_PROGRESS', label: 'Em progresso' },
+  { value: 'DONE', label: 'Concluído' },
+];
+
+export const NOTE_COLOR_META: Record<
+  NoteColor,
+  { label: string; card: string; dot: string; chip: string }
+> = {
+  yellow: {
+    label: 'Amarelo',
+    card: 'border-amber-500/30 bg-amber-500/[0.08] dark:border-amber-400/25 dark:bg-amber-400/[0.08]',
+    dot: 'bg-amber-400',
+    chip: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+  },
+  blue: {
+    label: 'Azul',
+    card: 'border-sky-500/30 bg-sky-500/[0.08] dark:border-sky-400/25 dark:bg-sky-400/[0.08]',
+    dot: 'bg-sky-400',
+    chip: 'bg-sky-500/15 text-sky-700 dark:text-sky-300',
+  },
+  green: {
+    label: 'Verde',
+    card: 'border-emerald-500/30 bg-emerald-500/[0.08] dark:border-emerald-400/25 dark:bg-emerald-400/[0.08]',
+    dot: 'bg-emerald-400',
+    chip: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+  },
+  pink: {
+    label: 'Rosa',
+    card: 'border-rose-500/30 bg-rose-500/[0.08] dark:border-rose-400/25 dark:bg-rose-400/[0.08]',
+    dot: 'bg-rose-400',
+    chip: 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
+  },
+  purple: {
+    label: 'Roxo',
+    card: 'border-violet-500/30 bg-violet-500/[0.08] dark:border-violet-400/25 dark:bg-violet-400/[0.08]',
+    dot: 'bg-violet-400',
+    chip: 'bg-violet-500/15 text-violet-700 dark:text-violet-300',
+  },
+  slate: {
+    label: 'Cinza',
+    card: 'border-slate-500/30 bg-slate-500/[0.08] dark:border-slate-400/25 dark:bg-slate-400/[0.08]',
+    dot: 'bg-slate-400',
+    chip: 'bg-slate-500/15 text-slate-700 dark:text-slate-300',
+  },
+};
+
+export const NOTE_COLORS = Object.keys(NOTE_COLOR_META) as NoteColor[];
+
+export const BOARD_COLOR_META: Record<
+  BoardColor,
+  { label: string; card: string; dot: string; badge: string }
+> = {
+  indigo: {
+    label: 'Índigo',
+    card: 'from-indigo-500/18 to-indigo-500/5 border-indigo-500/20',
+    dot: 'bg-indigo-500',
+    badge: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300',
+  },
+  blue: {
+    label: 'Azul',
+    card: 'from-sky-500/18 to-sky-500/5 border-sky-500/20',
+    dot: 'bg-sky-500',
+    badge: 'bg-sky-500/10 text-sky-700 dark:text-sky-300',
+  },
+  emerald: {
+    label: 'Verde',
+    card: 'from-emerald-500/18 to-emerald-500/5 border-emerald-500/20',
+    dot: 'bg-emerald-500',
+    badge: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+  },
+  amber: {
+    label: 'Âmbar',
+    card: 'from-amber-500/18 to-amber-500/5 border-amber-500/20',
+    dot: 'bg-amber-500',
+    badge: 'bg-amber-500/10 text-amber-700 dark:text-amber-300',
+  },
+  rose: {
+    label: 'Rosa',
+    card: 'from-rose-500/18 to-rose-500/5 border-rose-500/20',
+    dot: 'bg-rose-500',
+    badge: 'bg-rose-500/10 text-rose-700 dark:text-rose-300',
+  },
+  violet: {
+    label: 'Violeta',
+    card: 'from-violet-500/18 to-violet-500/5 border-violet-500/20',
+    dot: 'bg-violet-500',
+    badge: 'bg-violet-500/10 text-violet-700 dark:text-violet-300',
+  },
+  slate: {
+    label: 'Cinza',
+    card: 'from-slate-500/18 to-slate-500/5 border-slate-500/20',
+    dot: 'bg-slate-500',
+    badge: 'bg-slate-500/10 text-slate-700 dark:text-slate-300',
+  },
+};
+
+export const BOARD_COLORS = Object.keys(BOARD_COLOR_META) as BoardColor[];
+
+export function formatDate(value?: string | null) {
+  if (!value) return 'Sem prazo';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Sem prazo';
+  return date.toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: 'short',
+    year: date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric',
+  });
+}
+
+export function formatLongDate(date = new Date()) {
+  const formatted = date.toLocaleDateString('pt-BR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
+  return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+}
+
+export function timeAgo(value?: string | null) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+
+  const seconds = Math.round((date.getTime() - Date.now()) / 1000);
+  const formatter = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' });
+
+  if (Math.abs(seconds) < 60) return 'agora mesmo';
+  const minutes = Math.round(seconds / 60);
+  if (Math.abs(minutes) < 60) return formatter.format(minutes, 'minute');
+  const hours = Math.round(minutes / 60);
+  if (Math.abs(hours) < 24) return formatter.format(hours, 'hour');
+  const days = Math.round(hours / 24);
+  if (Math.abs(days) < 30) return formatter.format(days, 'day');
+  const months = Math.round(days / 30);
+  if (Math.abs(months) < 12) return formatter.format(months, 'month');
+  return formatter.format(Math.round(days / 365), 'year');
+}
+
+export function isOverdue(dueDate?: string | null, status?: GoalStatus) {
+  if (!dueDate || status === 'DONE') return false;
+  const date = new Date(dueDate);
+  if (Number.isNaN(date.getTime())) return false;
+  const endOfDay = new Date(date);
+  endOfDay.setHours(23, 59, 59, 999);
+  return endOfDay.getTime() < Date.now();
+}
+
+export function toDateInputValue(value?: string | null) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const offset = date.getTimezoneOffset();
+  const local = new Date(date.getTime() - offset * 60_000);
+  return local.toISOString().slice(0, 10);
+}
+
+export function getGreeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Bom dia';
+  if (hour < 18) return 'Boa tarde';
+  return 'Boa noite';
+}
+
+export function averageProgress(goals: { progress: number }[]) {
+  if (goals.length === 0) return 0;
+  return Math.round(goals.reduce((total, goal) => total + goal.progress, 0) / goals.length);
+}
