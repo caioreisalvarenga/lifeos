@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Bell,
   CheckCircle2,
   CircleAlert,
   Database,
@@ -15,12 +14,12 @@ import {
   RotateCcw,
   Save,
   ShieldCheck,
-  SlidersHorizontal,
-  Sun,
+    Sun,
   Trash2,
   Upload,
   UserRound,
   type LucideIcon,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { settingsService } from '../services/settings';
@@ -30,14 +29,9 @@ import { useGoalsStore } from '../store/goals';
 import { useNotesStore } from '../store/notes';
 import { usePagesStore } from '../store/pages';
 import { useThemeStore } from '../store/theme';
-import type {
-  AppSettings,
-  DateFormat,
-  Locale,
-  SettingsNotifications,
-  SettingsPreferences,
-  WeekStart,
-} from '../types';
+import { useI18n } from '../i18n';
+import { useLocaleStore } from '../store/locale';
+import type { AppSettings } from '../types';
 import { cn, formatDate, getErrorMessage } from '../lib/utils';
 import { Avatar } from '../components/Avatar';
 import { Button } from '../components/Button';
@@ -47,21 +41,17 @@ type SectionId =
   | 'profile'
   | 'account'
   | 'appearance'
-  | 'preferences'
-  | 'notifications'
   | 'data'
   | 'about';
 
 type FeedbackState = { type: 'success' | 'error'; text: string } | null;
 
-const SECTIONS: { id: SectionId; label: string; icon: LucideIcon }[] = [
-  { id: 'profile', label: 'Perfil', icon: UserRound },
-  { id: 'account', label: 'Conta e segurança', icon: ShieldCheck },
-  { id: 'appearance', label: 'Aparência', icon: Palette },
-  { id: 'preferences', label: 'Preferências', icon: SlidersHorizontal },
-  { id: 'notifications', label: 'Notificações', icon: Bell },
-  { id: 'data', label: 'Dados e privacidade', icon: Database },
-  { id: 'about', label: 'Sobre', icon: Info },
+const SECTION_DEFS: { id: SectionId; labelKey: string; icon: LucideIcon }[] = [
+  { id: 'profile', labelKey: 'settings.profile', icon: UserRound },
+  { id: 'account', labelKey: 'settings.account', icon: ShieldCheck },
+  { id: 'appearance', labelKey: 'settings.appearance', icon: Palette },
+  { id: 'data', labelKey: 'settings.data', icon: Database },
+  { id: 'about', labelKey: 'settings.about', icon: Info },
 ];
 
 const TIMEZONES = [
@@ -76,23 +66,6 @@ const TIMEZONES = [
   { value: 'Europe/Lisbon', label: 'Lisboa · GMT+0' },
   { value: 'Europe/London', label: 'Londres · GMT+0' },
   { value: 'UTC', label: 'UTC · GMT+0' },
-];
-
-const LOCALES: { value: Locale; label: string }[] = [
-  { value: 'pt-BR', label: 'Português (Brasil)' },
-  { value: 'en-US', label: 'English (US)' },
-  { value: 'es-ES', label: 'Español (España)' },
-];
-
-const WEEK_STARTS: { value: WeekStart; label: string }[] = [
-  { value: 'monday', label: 'Segunda-feira' },
-  { value: 'sunday', label: 'Domingo' },
-];
-
-const DATE_FORMATS: { value: DateFormat; label: string; example: string }[] = [
-  { value: 'DD/MM/YYYY', label: 'Dia/Mês/Ano', example: '31/12/2026' },
-  { value: 'MM/DD/YYYY', label: 'Mês/Dia/Ano', example: '12/31/2026' },
-  { value: 'YYYY-MM-DD', label: 'Ano-Mês-Dia', example: '2026-12-31' },
 ];
 
 function SectionCard({
@@ -167,51 +140,8 @@ function Feedback({ state }: { state: FeedbackState }) {
   );
 }
 
-function ToggleRow({
-  title,
-  description,
-  checked,
-  onChange,
-  disabled,
-}: {
-  title: string;
-  description: string;
-  checked: boolean;
-  onChange: (value: boolean) => void;
-  disabled?: boolean;
-}) {
-  return (
-    <div className="flex items-start justify-between gap-4 py-3.5 first:pt-0 last:pb-0">
-      <div className="min-w-0">
-        <p className="text-[13px] font-medium text-ink">{title}</p>
-        <p className="mt-0.5 text-xs leading-relaxed text-faint">{description}</p>
-      </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-label={title}
-        disabled={disabled}
-        onClick={() => onChange(!checked)}
-        className={cn(
-          'relative mt-0.5 inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-60',
-          checked
-            ? 'border-accent/60 bg-accent'
-            : 'border-line bg-line/60',
-        )}
-      >
-        <span
-          className={cn(
-            'inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-sm transition-transform',
-            checked ? 'translate-x-[18px]' : 'translate-x-[3px]',
-          )}
-        />
-      </button>
-    </div>
-  );
-}
-
 export function SettingsPage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const setUser = useAuthStore((state) => state.setUser);
   const logout = useAuthStore((state) => state.logout);
@@ -220,8 +150,6 @@ export function SettingsPage() {
 
   const [section, setSection] = useState<SectionId>('profile');
   const [settings, setSettings] = useState<AppSettings | null>(null);
-  const [preferences, setPreferences] = useState<SettingsPreferences | null>(null);
-  const [notifications, setNotifications] = useState<SettingsNotifications | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -235,8 +163,6 @@ export function SettingsPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [savingPassword, setSavingPassword] = useState(false);
 
-  const [savingPreferences, setSavingPreferences] = useState(false);
-  const [savingNotifications, setSavingNotifications] = useState(false);
 
   const [exporting, setExporting] = useState(false);
   const [importingBackup, setImportingBackup] = useState(false);
@@ -266,10 +192,9 @@ export function SettingsPage() {
       setProfileName(data.profile.name);
       setProfileEmail(data.profile.email);
       setProfileBio(data.profile.bio ?? '');
-      setPreferences(data.preferences);
-      setNotifications(data.notifications);
+      useLocaleStore.getState().setLocale(data.preferences.locale);
     } catch (error) {
-      setLoadError(getErrorMessage(error, 'Não foi possível carregar suas configurações.'));
+      setLoadError(getErrorMessage(error, 'Could not load your settings.'));
     } finally {
       setLoading(false);
     }
@@ -295,20 +220,6 @@ export function SettingsPage() {
       active = false;
     };
   }, []);
-
-  function updatePreference<K extends keyof SettingsPreferences>(
-    key: K,
-    value: SettingsPreferences[K],
-  ) {
-    setPreferences((current) => (current ? { ...current, [key]: value } : current));
-  }
-
-  function updateNotification<K extends keyof SettingsNotifications>(
-    key: K,
-    value: SettingsNotifications[K],
-  ) {
-    setNotifications((current) => (current ? { ...current, [key]: value } : current));
-  }
 
   async function handleProfileSubmit(event: FormEvent) {
     event.preventDefault();
@@ -336,7 +247,7 @@ export function SettingsPage() {
     } catch (error) {
       setSectionFeedback('profile', {
         type: 'error',
-        text: getErrorMessage(error, 'Não foi possível salvar o perfil.'),
+        text: getErrorMessage(error, 'Could not save the profile.'),
       });
     } finally {
       setSavingProfile(false);
@@ -361,62 +272,10 @@ export function SettingsPage() {
     } catch (error) {
       setSectionFeedback('account', {
         type: 'error',
-        text: getErrorMessage(error, 'Não foi possível alterar a senha.'),
+        text: getErrorMessage(error, 'Could not change the password.'),
       });
     } finally {
       setSavingPassword(false);
-    }
-  }
-
-  async function handlePreferencesSubmit(event: FormEvent) {
-    event.preventDefault();
-    if (!preferences) return;
-
-    setSavingPreferences(true);
-    setSectionFeedback('preferences', null);
-
-    try {
-      const next = await settingsService.updatePreferences(preferences);
-      setSettings((current) => (current ? { ...current, preferences: next.preferences } : next));
-      setPreferences(next.preferences);
-      setSectionFeedback('preferences', {
-        type: 'success',
-        text: 'Preferências salvas.',
-      });
-    } catch (error) {
-      setSectionFeedback('preferences', {
-        type: 'error',
-        text: getErrorMessage(error, 'Não foi possível salvar as preferências.'),
-      });
-    } finally {
-      setSavingPreferences(false);
-    }
-  }
-
-  async function handleNotificationsSubmit(event: FormEvent) {
-    event.preventDefault();
-    if (!notifications) return;
-
-    setSavingNotifications(true);
-    setSectionFeedback('notifications', null);
-
-    try {
-      const next = await settingsService.updateNotifications(notifications);
-      setSettings((current) =>
-        current ? { ...current, notifications: next.notifications } : next,
-      );
-      setNotifications(next.notifications);
-      setSectionFeedback('notifications', {
-        type: 'success',
-        text: 'Preferências de notificação salvas.',
-      });
-    } catch (error) {
-      setSectionFeedback('notifications', {
-        type: 'error',
-        text: getErrorMessage(error, 'Não foi possível salvar as notificações.'),
-      });
-    } finally {
-      setSavingNotifications(false);
     }
   }
 
@@ -441,7 +300,7 @@ export function SettingsPage() {
     } catch (error) {
       setSectionFeedback('data', {
         type: 'error',
-        text: getErrorMessage(error, 'Não foi possível exportar seus dados.'),
+        text: getErrorMessage(error, 'Could not export your data.'),
       });
     } finally {
       setExporting(false);
@@ -487,7 +346,7 @@ export function SettingsPage() {
     } catch (error) {
       setSectionFeedback('data', {
         type: 'error',
-        text: getErrorMessage(error, 'Não foi possível importar o backup.'),
+        text: getErrorMessage(error, 'Could not import the backup.'),
       });
     } finally {
       setImportingBackup(false);
@@ -508,12 +367,12 @@ export function SettingsPage() {
       setResetModalOpen(false);
       setSectionFeedback('data', {
         type: 'success',
-        text: 'Espaço de trabalho limpo. Páginas, metas, anotações e FSL foram removidos.',
+        text: 'Espaço de trabalho limpo. Pages, metas, anotações e FSL foram removidos.',
       });
     } catch (error) {
       setSectionFeedback('data', {
         type: 'error',
-        text: getErrorMessage(error, 'Não foi possível limpar o espaço de trabalho.'),
+        text: getErrorMessage(error, 'Could not clear the workspace.'),
       });
     } finally {
       setResetting(false);
@@ -540,7 +399,7 @@ export function SettingsPage() {
     } catch (error) {
       setSectionFeedback('account', {
         type: 'error',
-        text: getErrorMessage(error, 'Não foi possível excluir a conta.'),
+        text: getErrorMessage(error, 'Could not delete the account.'),
       });
       setDeletingAccount(false);
     }
@@ -566,19 +425,20 @@ export function SettingsPage() {
           <CircleAlert className="h-5 w-5" />
         </div>
         <h1 className="mt-5 text-xl font-semibold tracking-tight">
-          Não foi possível abrir as configurações
+          Could not open settings
         </h1>
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">{loadError}</p>
         <Button className="mt-6" onClick={() => void loadSettings()}>
-          Tentar novamente
+          Try again
         </Button>
       </div>
     );
   }
 
-  if (!settings || !preferences || !notifications) return null;
+  if (!settings) return null;
 
-  const activeSection = SECTIONS.find((item) => item.id === section) ?? SECTIONS[0];
+  const sections = SECTION_DEFS.map((d) => ({ ...d, label: t(d.labelKey) }));
+  const activeSection = sections.find((item) => item.id === section) ?? sections[0];
 
   return (
     <div className="mx-auto max-w-6xl animate-fade-in px-5 py-8 sm:px-8 lg:py-12">
@@ -587,7 +447,7 @@ export function SettingsPage() {
           <SlidersHorizontal className="h-3.5 w-3.5" />
           Seu espaço, do seu jeito
         </div>
-        <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em]">Configurações</h1>
+        <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em]">Settings</h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
           Gerencie seu perfil, segurança, aparência e preferências do seu espaço de trabalho em um só lugar.
         </p>
@@ -596,7 +456,7 @@ export function SettingsPage() {
       <div className="mt-8 grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)]">
         <nav aria-label="Seções de configuração" className="lg:sticky lg:top-6 lg:self-start">
           <ul className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
-            {SECTIONS.map((item) => {
+            {sections.map((item) => {
               const Icon = item.icon;
               const active = section === item.id;
               return (
@@ -629,7 +489,7 @@ export function SettingsPage() {
           {section === 'profile' ? (
             <SectionCard
               icon={UserRound}
-              title="Perfil"
+              title={t('settings.profile')}
               description="Como você aparece dentro do LifeOS."
             >
               <form onSubmit={handleProfileSubmit} className="space-y-5">
@@ -697,7 +557,7 @@ export function SettingsPage() {
                   <Feedback state={feedback.profile ?? null} />
                   <Button type="submit" loading={savingProfile}>
                     {!savingProfile ? <Save className="h-4 w-4" /> : null}
-                    Salvar perfil
+                    Save profile
                   </Button>
                 </div>
               </form>
@@ -708,7 +568,7 @@ export function SettingsPage() {
             <div className="space-y-5">
               <SectionCard
                 icon={KeyRound}
-                title="Alterar senha"
+                title="Change password"
                 description="Use pelo menos 6 caracteres e evite senhas reutilizadas."
               >
                 <form onSubmit={handlePasswordSubmit} className="space-y-4">
@@ -744,7 +604,7 @@ export function SettingsPage() {
                     </div>
                     <div>
                       <label htmlFor="confirm-password" className="field-label">
-                        Confirmar nova senha
+                        Confirm nova senha
                       </label>
                       <input
                         id="confirm-password"
@@ -763,7 +623,7 @@ export function SettingsPage() {
                     <Feedback state={feedback.account ?? null} />
                     <Button type="submit" loading={savingPassword}>
                       {!savingPassword ? <KeyRound className="h-4 w-4" /> : null}
-                      Atualizar senha
+                      Update password
                     </Button>
                   </div>
                 </form>
@@ -788,7 +648,7 @@ export function SettingsPage() {
                   </div>
                   <Button variant="secondary" onClick={logout}>
                     <LogOut className="h-4 w-4" />
-                    Sair da conta
+                    Log out
                   </Button>
                 </div>
               </SectionCard>
@@ -801,7 +661,7 @@ export function SettingsPage() {
               >
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
-                    <p className="text-[13px] font-medium text-ink">Excluir minha conta</p>
+                    <p className="text-[13px] font-medium text-ink">Delete my account</p>
                     <p className="mt-0.5 text-xs leading-relaxed text-faint">
                       Remove sua conta e todos os dados associados de forma permanente.
                     </p>
@@ -814,7 +674,7 @@ export function SettingsPage() {
                     }}
                   >
                     <Trash2 className="h-4 w-4" />
-                    Excluir conta
+                    Delete account
                   </Button>
                 </div>
               </SectionCard>
@@ -918,150 +778,7 @@ export function SettingsPage() {
             </SectionCard>
           ) : null}
 
-          {section === 'preferences' ? (
-            <SectionCard
-              icon={SlidersHorizontal}
-              title="Preferências"
-              description="Ajuste como datas, idioma e horários aparecem no seu espaço de trabalho."
-            >
-              <form onSubmit={handlePreferencesSubmit} className="space-y-5">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label htmlFor="pref-locale" className="field-label">
-                      Idioma
-                    </label>
-                    <select
-                      id="pref-locale"
-                      className="field"
-                      value={preferences.locale}
-                      onChange={(event) =>
-                        updatePreference('locale', event.target.value as Locale)
-                      }
-                    >
-                      {LOCALES.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label htmlFor="pref-timezone" className="field-label">
-                      Fuso horário
-                    </label>
-                    <select
-                      id="pref-timezone"
-                      className="field"
-                      value={preferences.timezone}
-                      onChange={(event) => updatePreference('timezone', event.target.value)}
-                    >
-                      {TIMEZONES.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label htmlFor="pref-week-start" className="field-label">
-                      Primeiro dia da semana
-                    </label>
-                    <select
-                      id="pref-week-start"
-                      className="field"
-                      value={preferences.weekStart}
-                      onChange={(event) =>
-                        updatePreference('weekStart', event.target.value as WeekStart)
-                      }
-                    >
-                      {WEEK_STARTS.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label htmlFor="pref-date-format" className="field-label">
-                      Formato de data
-                    </label>
-                    <select
-                      id="pref-date-format"
-                      className="field"
-                      value={preferences.dateFormat}
-                      onChange={(event) =>
-                        updatePreference('dateFormat', event.target.value as DateFormat)
-                      }
-                    >
-                      {DATE_FORMATS.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label} · {option.example}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-                  <Feedback state={feedback.preferences ?? null} />
-                  <Button type="submit" loading={savingPreferences}>
-                    {!savingPreferences ? <Save className="h-4 w-4" /> : null}
-                    Salvar preferências
-                  </Button>
-                </div>
-              </form>
-            </SectionCard>
-          ) : null}
-
-          {section === 'notifications' ? (
-            <SectionCard
-              icon={Bell}
-              title="Notificações"
-              description="Escolha quais avisos você quer receber sobre sua conta e seu progresso."
-            >
-              <form onSubmit={handleNotificationsSubmit}>
-                <div className="divide-y divide-line">
-                  <ToggleRow
-                    title="Resumo por e-mail"
-                    description="Receba um panorama das suas metas e páginas no seu e-mail."
-                    checked={notifications.emailNotifications}
-                    onChange={(value) => updateNotification('emailNotifications', value)}
-                  />
-                  <ToggleRow
-                    title="Lembretes de metas"
-                    description="Avisos quando uma meta estiver perto do prazo ou atrasada."
-                    checked={notifications.goalReminders}
-                    onChange={(value) => updateNotification('goalReminders', value)}
-                  />
-                  <ToggleRow
-                    title="Resumo semanal"
-                    description="Um e-mail semanal com seu progresso e próximos passos."
-                    checked={notifications.weeklyDigest}
-                    onChange={(value) => updateNotification('weeklyDigest', value)}
-                  />
-                  <ToggleRow
-                    title="Novidades e dicas"
-                    description="Comunicações ocasionais sobre novos recursos do LifeOS."
-                    checked={notifications.productUpdates}
-                    onChange={(value) => updateNotification('productUpdates', value)}
-                  />
-                </div>
-
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-                  <Feedback state={feedback.notifications ?? null} />
-                  <Button type="submit" loading={savingNotifications}>
-                    {!savingNotifications ? <Save className="h-4 w-4" /> : null}
-                    Salvar notificações
-                  </Button>
-                </div>
-              </form>
-            </SectionCard>
-          ) : null}
-
-          {section === 'data' ? (
+                              {section === 'data' ? (
             <div className="space-y-5">
               <SectionCard
                 icon={Download}
@@ -1077,7 +794,7 @@ export function SettingsPage() {
                   </div>
                   <Button variant="secondary" onClick={handleExport} loading={exporting}>
                     {!exporting ? <Download className="h-4 w-4" /> : null}
-                    Exportar JSON
+                    Export JSON
                   </Button>
                 </div>
                 <div className="mt-3">
@@ -1115,7 +832,7 @@ export function SettingsPage() {
                         loading={importingBackup}
                       >
                         {!importingBackup ? <Upload className="h-4 w-4" /> : null}
-                        Importar JSON
+                        Import JSON
                       </Button>
                     </div>
                   </div>
@@ -1152,7 +869,7 @@ export function SettingsPage() {
                   </li>
                   <li className="flex gap-2.5">
                     <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                    Páginas, metas e anotações são armazenadas no banco do seu espaço de trabalho.
+                    Pages, metas e anotações são armazenadas no banco do seu espaço de trabalho.
                   </li>
                   <li className="flex gap-2.5">
                     <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
@@ -1259,11 +976,11 @@ export function SettingsPage() {
                 <div className="flex flex-wrap gap-2">
                   <Button variant="secondary" onClick={() => setSection('data')}>
                     <Download className="h-4 w-4" />
-                    Exportar dados
+                    Export data
                   </Button>
                   <Button variant="secondary" onClick={() => setSection('account')}>
                     <KeyRound className="h-4 w-4" />
-                    Alterar senha
+                    Change password
                   </Button>
                   <Button variant="ghost" onClick={() => setSection('appearance')}>
                     <Palette className="h-4 w-4" />
@@ -1288,7 +1005,7 @@ export function SettingsPage() {
               onClick={() => setResetModalOpen(false)}
               disabled={resetting}
             >
-              Cancelar
+              Cancel
             </Button>
             <Button variant="danger" onClick={handleResetWorkspace} loading={resetting}>
               {!resetting ? <RotateCcw className="h-4 w-4" /> : null}
@@ -1309,7 +1026,7 @@ export function SettingsPage() {
       <Modal
         open={deleteModalOpen}
         onClose={() => (deletingAccount ? undefined : setDeleteModalOpen(false))}
-        title="Excluir conta"
+        title="Delete account"
         description="Esta ação é permanente e não pode ser desfeita."
         footer={
           <>
@@ -1318,11 +1035,11 @@ export function SettingsPage() {
               onClick={() => setDeleteModalOpen(false)}
               disabled={deletingAccount}
             >
-              Cancelar
+              Cancel
             </Button>
             <Button variant="danger" onClick={handleDeleteAccount} loading={deletingAccount}>
               {!deletingAccount ? <Trash2 className="h-4 w-4" /> : null}
-              Excluir definitivamente
+              Delete permanently
             </Button>
           </>
         }
