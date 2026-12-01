@@ -136,7 +136,7 @@ export function GoalModal({
         pageId: matchedPageId || current.pageId,
       }));
     } catch (e) {
-      setError(getErrorMessage(e, 'Não foi possível importar o arquivo.'));
+      setError(getErrorMessage(e, 'Could not import the file.'));
     } finally {
       setImporting(false);
     }
@@ -175,7 +175,7 @@ export function GoalModal({
       onSaved(saved);
       onClose();
     } catch (submitError) {
-      setError(getErrorMessage(submitError, 'Não foi possível salvar a meta.'));
+      setError(getErrorMessage(submitError, 'Could not save the goal.'));
     } finally {
       setSaving(false);
     }
@@ -187,7 +187,7 @@ export function GoalModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={goal ? 'Editar meta' : 'Nova meta'}
+      title={goal ? 'Editar meta' : 'New goal'}
       description={
         goal
           ? 'Atualize status, prazo e progresso.'
@@ -197,10 +197,10 @@ export function GoalModal({
       footer={
         <>
           <Button type="button" variant="ghost" onClick={onClose}>
-            Cancelar
+            Cancel
           </Button>
           <Button type="submit" form="goal-form" loading={saving} disabled={noPages}>
-            {goal ? 'Salvar alterações' : 'Criar meta'}
+            {goal ? 'Save alterações' : 'Criar meta'}
           </Button>
         </>
       }

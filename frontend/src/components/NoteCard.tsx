@@ -51,8 +51,8 @@ export function NoteCard({ note, onDelete, compact = false, showPage = true }: N
               onDelete(note);
             }}
             className="absolute right-1 top-1 inline-flex h-8 w-8 items-center justify-center rounded-md text-faint opacity-100 transition-all hover:bg-red-500/10 hover:text-red-500 focus-visible:opacity-100 sm:h-7 sm:w-7 sm:opacity-0 sm:group-hover:opacity-100"
-            aria-label={`Excluir anotação ${note.title}`}
-            title="Excluir anotação"
+            aria-label={`Delete note ${note.title}`}
+            title="Delete note"
           >
             <Trash2 className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
           </button>
@@ -99,7 +99,7 @@ export function NoteCard({ note, onDelete, compact = false, showPage = true }: N
         {preview ? (
           <p className="mt-3 line-clamp-3 text-xs leading-relaxed text-muted">{preview}</p>
         ) : (
-          <p className="mt-3 text-[11px] italic text-faint">Sem conteúdo</p>
+          <p className="mt-3 text-[11px] italic text-faint">No content</p>
         )}
 
         <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-5">
@@ -130,8 +130,8 @@ export function NoteCard({ note, onDelete, compact = false, showPage = true }: N
             onDelete(note);
           }}
           className="absolute right-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-lg text-faint opacity-100 transition-all hover:bg-red-500/10 hover:text-red-500 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40 sm:h-8 sm:w-8 sm:opacity-0 sm:group-hover:opacity-100"
-          aria-label={`Excluir anotação ${note.title}`}
-          title="Excluir anotação"
+          aria-label={`Delete note ${note.title}`}
+          title="Delete note"
         >
           <Trash2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
         </button>

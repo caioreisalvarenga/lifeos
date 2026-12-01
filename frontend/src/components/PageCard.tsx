@@ -49,7 +49,7 @@ export function PageCard({ page, onDelete }: { page: PageSummary; onDelete?: (pa
               <ProgressBar value={progress} />
             </div>
           ) : (
-            <span className="text-[11px] text-faint">Nenhuma meta ainda</span>
+            <span className="text-[11px] text-faint">No goals yet</span>
           )}
         </div>
       </Link>
@@ -62,8 +62,8 @@ export function PageCard({ page, onDelete }: { page: PageSummary; onDelete?: (pa
             onDelete(page);
           }}
           className="absolute right-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-lg text-faint opacity-100 transition-all hover:bg-red-500/10 hover:text-red-500 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40 sm:h-8 sm:w-8 sm:opacity-0 sm:group-hover:opacity-100"
-          aria-label={`Excluir página ${page.title}`}
-          title="Excluir página"
+          aria-label={`Delete page ${page.title}`}
+          title="Delete page"
         >
           <Trash2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
         </button>

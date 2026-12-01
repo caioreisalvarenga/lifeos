@@ -1,6 +1,7 @@
-import { AlertTriangle } from 'lucide-react';
-import { Button } from './Button';
-import { Modal } from './Modal';
+﻿import { AlertTriangle } from "lucide-react";
+import { useI18n } from "../i18n";
+import { Button } from "./Button";
+import { Modal } from "./Modal";
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -18,13 +19,16 @@ export function ConfirmDialog({
   open,
   title,
   description,
-  confirmLabel = 'Confirmar',
-  cancelLabel = 'Cancelar',
+  confirmLabel,
+  cancelLabel,
   danger = false,
   loading = false,
   onConfirm,
   onClose,
 }: ConfirmDialogProps) {
+  const { t } = useI18n();
+  const confirm = confirmLabel ?? t("common.confirm");
+  const cancel = cancelLabel ?? t("common.cancel");
   return (
     <Modal
       open={open}
@@ -34,14 +38,14 @@ export function ConfirmDialog({
       footer={
         <>
           <Button variant="ghost" onClick={onClose} disabled={loading}>
-            {cancelLabel}
+            {cancel}
           </Button>
           <Button
-            variant={danger ? 'danger' : 'primary'}
+            variant={danger ? "danger" : "primary"}
             onClick={() => void onConfirm()}
             loading={loading}
           >
-            {confirmLabel}
+            {confirm}
           </Button>
         </>
       }
@@ -49,15 +53,13 @@ export function ConfirmDialog({
       <div className="flex items-start gap-3 rounded-xl border border-line bg-surface/70 p-4 text-sm text-muted">
         <span
           className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
-            danger ? 'bg-red-500/10 text-red-500' : 'bg-accent/10 text-accent'
+            danger ? "bg-red-500/10 text-red-500" : "bg-accent/10 text-accent"
           }`}
         >
           <AlertTriangle className="h-4 w-4" />
         </span>
         <p className="leading-relaxed">
-          {danger
-            ? 'Essa ação não pode ser desfeita. Revise antes de continuar.'
-            : 'Confirme para prosseguir com esta ação.'}
+          {danger ? t("confirm.dangerDescription") : t("confirm.defaultDescription")}
         </p>
       </div>
     </Modal>

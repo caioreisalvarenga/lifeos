@@ -148,8 +148,8 @@ export function GoalCard({
                 onDelete(goal);
               }}
               className="inline-flex h-8 w-8 items-center justify-center rounded-md text-faint transition-colors hover:bg-red-500/10 hover:text-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40 sm:h-7 sm:w-7"
-              aria-label={`Excluir meta ${goal.title}`}
-              title="Excluir meta"
+              aria-label={`Delete goal ${goal.title}`}
+              title="Delete goal"
             >
               <Trash2 className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
             </button>

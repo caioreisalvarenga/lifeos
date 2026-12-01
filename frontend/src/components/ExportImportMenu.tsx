@@ -58,7 +58,7 @@ export function ExportImportMenu({
       }
     } catch (error) {
       console.error('[export-import]', error);
-      toast.error(error instanceof Error ? error.message : 'Não foi possível concluir a ação.');
+      toast.error(error instanceof Error ? error.message : 'Could not complete the action.');
     } finally {
       setBusy(null);
     }
