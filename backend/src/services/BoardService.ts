@@ -22,7 +22,7 @@ export class BoardService implements IBoardService {
 
   async getById(userId: string, id: string) {
     const board = await this.boardRepository.findById(userId, id);
-    if (!board) throw new HttpError(404, 'Quadro não encontrado.');
+    if (!board) throw new HttpError(404, 'Board not found.');
     return board;
   }
 

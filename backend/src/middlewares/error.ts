@@ -4,7 +4,7 @@ import { ZodError } from 'zod';
 import { HttpError } from '../utils/httpError';
 
 export const notFoundHandler: RequestHandler = (_req, res) => {
-  res.status(404).json({ message: 'Rota não encontrada.' });
+  res.status(404).json({ message: 'Route not found.' });
 };
 
 export const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
@@ -14,7 +14,7 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
 
   if (error instanceof ZodError) {
     return res.status(400).json({
-      message: 'Dados inválidos. Revise os campos e tente novamente.',
+      message: 'Invalid data. Review the fields and try again.',
       issues: error.issues.map((issue) => ({
         field: issue.path.join('.'),
         message: issue.message,
@@ -27,7 +27,7 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
   }
 
   if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-    return res.status(409).json({ message: 'Este registro já existe.' });
+    return res.status(409).json({ message: 'This record already exists.' });
   }
 
   console.error('[LifeOS] Erro inesperado:', error);

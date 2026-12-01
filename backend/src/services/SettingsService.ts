@@ -29,7 +29,7 @@ export class SettingsService implements ISettingsService {
 
   private async requireUser(userId: string): Promise<User> {
     const user = await this.settingsRepository.findUser(userId);
-    if (!user) throw new HttpError(404, 'Usuário não encontrado.');
+    if (!user) throw new HttpError(404, 'User not found.');
     return user;
   }
 
@@ -37,7 +37,7 @@ export class SettingsService implements ISettingsService {
 
   async updateProfile(userId: string, data: any) {
     if (await this.settingsRepository.findEmailInUse(data.email, userId)) {
-      throw new HttpError(409, 'Este e-mail já está em uso por outra conta.');
+      throw new HttpError(409, 'This email is already in use by another account.');
     }
     const user = await this.settingsRepository.updateUser(userId, { name: data.name, email: data.email, bio: data.bio ?? '' });
     return publicSettings(user);
@@ -45,7 +45,7 @@ export class SettingsService implements ISettingsService {
 
   async updatePassword(userId: string, data: any) {
     const user = await this.requireUser(userId);
-    if (!(await bcrypt.compare(data.currentPassword, user.passwordHash))) throw new HttpError(400, 'A senha atual está incorreta.');
+    if (!(await bcrypt.compare(data.currentPassword, user.passwordHash))) throw new HttpError(400, 'The current password is incorrect.');
     const passwordHash = await bcrypt.hash(data.newPassword, 10);
     await this.settingsRepository.updateUser(userId, { passwordHash });
     return { message: 'Senha atualizada com sucesso.' };
@@ -67,20 +67,20 @@ export class SettingsService implements ISettingsService {
 
   async importData(userId: string, data: ImportDataDTO) {
     const hasContent = data.pages.length > 0 || data.goals.length > 0 || data.notes.length > 0 || data.fslItems.length > 0;
-    if (!hasContent) throw new HttpError(400, 'O arquivo de importação não contém dados para importar.');
+    if (!hasContent) throw new HttpError(400, 'The import file does not contain data to import.');
     const summary = await this.settingsRepository.importWorkspace(userId, data);
-    return { message: 'Importação concluída com sucesso.', ...summary };
+    return { message: 'Import completed successfully.', ...summary };
   }
 
   async resetWorkspace(userId: string) {
     await this.settingsRepository.resetWorkspace(userId);
-    return { message: 'Espaço de trabalho limpo. Páginas, metas, anotações e FSL foram removidos.' };
+    return { message: 'Workspace cleared. Pages, goals, notes, and FSL were removed.' };
   }
 
   async deleteAccount(userId: string, password: string) {
     const user = await this.requireUser(userId);
-    if (!(await bcrypt.compare(password, user.passwordHash))) throw new HttpError(400, 'A senha está incorreta.');
+    if (!(await bcrypt.compare(password, user.passwordHash))) throw new HttpError(400, 'The password is incorrect.');
     await this.settingsRepository.deleteAccount(userId);
-    return { message: 'Conta excluída com sucesso.' };
+    return { message: 'Account deleted successfully.' };
   }
 }

@@ -15,7 +15,7 @@ model User {
   bio          String   @default("")
 
   timezone   String @default("America/Sao_Paulo")
-  locale     String @default("pt-BR")
+  locale     String @default("en")
   weekStart  String @default("monday")
   dateFormat String @default("DD/MM/YYYY")
 
@@ -36,8 +36,8 @@ model User {
 
 model Page {
   id        String   @id @default(cuid())
-  title     String   @default("Sem título")
-  icon      String   @default("📄")
+  title     String   @default("Untitled")
+  icon      String   @default("??")
   content   String   @default("")
   userId    String
   createdAt DateTime @default(now())
@@ -74,7 +74,7 @@ model Goal {
 
 model Note {
   id        String   @id @default(cuid())
-  title     String   @default("Nova anotação")
+  title     String   @default("New note")
   content   String   @default("")
   color     String   @default("yellow")
   pinned    Boolean  @default(false)
@@ -94,7 +94,7 @@ model Note {
 
 model Board {
   id          String   @id @default(cuid())
-  title       String   @default("Novo quadro")
+  title       String   @default("New board")
   description String   @default("")
   color       String   @default("indigo")
   userId      String

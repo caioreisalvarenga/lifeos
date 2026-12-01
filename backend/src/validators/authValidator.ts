@@ -3,12 +3,12 @@ import { z } from 'zod';
 const emailSchema = z
   .string()
   .trim()
-  .min(1, 'Informe seu e-mail.')
-  .email('Informe um e-mail válido.')
+  .min(1, 'Enter your email.')
+  .email('Enter a valid email.')
   .transform((value) => value.toLowerCase());
 
 export const registerSchema = z.object({
-  name: z.string().trim().min(2, 'Informe seu nome.').max(80),
+  name: z.string().trim().min(2, 'Enter your name.').max(80),
   email: emailSchema,
   password: z.string().min(6, 'A senha deve ter pelo menos 6 caracteres.').max(100),
 });

@@ -19,13 +19,13 @@ export class PageService implements IPageService {
 
   async getById(userId: string, id: string): Promise<PageDetailRecord> {
     const page = await this.pageRepository.findById(userId, id);
-    if (!page) throw new HttpError(404, 'Página não encontrada.');
+    if (!page) throw new HttpError(404, 'Pï¿½gina nï¿½o encontrada.');
     return page;
   }
 
   create(userId: string, input: CreatePageDTO): Promise<PageDetailRecord> {
     return this.pageRepository.create(userId, {
-      title: input.title ?? 'Sem título',
+      title: input.title ?? 'Untitled',
       icon: input.icon ?? '??',
       content: '',
     });
@@ -33,13 +33,13 @@ export class PageService implements IPageService {
 
   async update(userId: string, id: string, input: UpdatePageDTO): Promise<PageDetailRecord> {
     const exists = await this.pageRepository.exists(userId, id);
-    if (!exists) throw new HttpError(404, 'Página não encontrada.');
+    if (!exists) throw new HttpError(404, 'Pï¿½gina nï¿½o encontrada.');
     return this.pageRepository.update(id, input);
   }
 
   async delete(userId: string, id: string): Promise<void> {
     const exists = await this.pageRepository.exists(userId, id);
-    if (!exists) throw new HttpError(404, 'Página não encontrada.');
+    if (!exists) throw new HttpError(404, 'Pï¿½gina nï¿½o encontrada.');
     await this.pageRepository.delete(id);
   }
 }

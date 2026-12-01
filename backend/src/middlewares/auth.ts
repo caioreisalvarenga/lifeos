@@ -6,7 +6,7 @@ export const requireAuth: RequestHandler = (req, _res, next) => {
   const header = req.headers.authorization;
 
   if (!header?.startsWith('Bearer ')) {
-    throw new HttpError(401, 'Você precisa estar autenticado.');
+    throw new HttpError(401, 'You must be authenticated.');
   }
 
   const token = header.slice('Bearer '.length).trim();
@@ -16,7 +16,7 @@ export const requireAuth: RequestHandler = (req, _res, next) => {
 
 export function requireUserId(req: import('express').Request): string {
   if (!req.userId) {
-    throw new HttpError(401, 'Você precisa estar autenticado.');
+    throw new HttpError(401, 'You must be authenticated.');
   }
   return req.userId;
 }

@@ -20,7 +20,7 @@ export class NoteService implements INoteService {
   private async assertPageOwnership(userId: string, pageId: string | null | undefined) {
     if (!pageId) return;
     const exists = await this.pageRepository.exists(userId, pageId);
-    if (!exists) throw new HttpError(404, 'Página não encontrada.');
+    if (!exists) throw new HttpError(404, 'Pï¿½gina nï¿½o encontrada.');
   }
 
   list(userId: string, filters: NoteListFilters): Promise<NoteRecord[]> {
@@ -29,7 +29,7 @@ export class NoteService implements INoteService {
 
   async getById(userId: string, id: string): Promise<NoteRecord> {
     const note = await this.noteRepository.findById(userId, id);
-    if (!note) throw new HttpError(404, 'Anotação não encontrada.');
+    if (!note) throw new HttpError(404, 'Anotaï¿½ï¿½o nï¿½o encontrada.');
     return note;
   }
 
@@ -37,7 +37,7 @@ export class NoteService implements INoteService {
     const pageId = input.pageId ?? null;
     await this.assertPageOwnership(userId, pageId);
     return this.noteRepository.create(userId, {
-      title: input.title?.trim() || 'Nova anotação',
+      title: input.title?.trim() || 'New note',
       content: input.content ?? '',
       color: input.color ?? 'yellow',
       pinned: input.pinned ?? false,
@@ -47,18 +47,18 @@ export class NoteService implements INoteService {
 
   async update(userId: string, id: string, input: UpdateNoteDTO): Promise<NoteRecord> {
     const exists = await this.noteRepository.exists(userId, id);
-    if (!exists) throw new HttpError(404, 'Anotação não encontrada.');
+    if (!exists) throw new HttpError(404, 'Anotaï¿½ï¿½o nï¿½o encontrada.');
     if (input.pageId !== undefined && input.pageId !== null) {
       await this.assertPageOwnership(userId, input.pageId);
     }
     const data: Record<string, unknown> = { ...input };
-    if (input.title !== undefined) data.title = input.title.trim() || 'Nova anotação';
+    if (input.title !== undefined) data.title = input.title.trim() || 'New note';
     return this.noteRepository.update(id, data);
   }
 
   async delete(userId: string, id: string): Promise<void> {
     const exists = await this.noteRepository.exists(userId, id);
-    if (!exists) throw new HttpError(404, 'Anotação não encontrada.');
+    if (!exists) throw new HttpError(404, 'Anotaï¿½ï¿½o nï¿½o encontrada.');
     await this.noteRepository.delete(id);
   }
 }

@@ -17,6 +17,6 @@ export function verifyToken(token: string): string {
     }
     return payload.sub;
   } catch {
-    throw new HttpError(401, 'Sessão inválida ou expirada. Entre novamente.');
+    throw new HttpError(401, 'Invalid or expired session. Please sign in again.');
   }
 }

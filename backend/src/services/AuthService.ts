@@ -19,7 +19,7 @@ export class AuthService implements IAuthService {
 
   async register(input: RegisterDTO) {
     const existing = await this.userRepository.findByEmail(input.email);
-    if (existing) throw new HttpError(409, 'Este e-mail já está cadastrado.');
+    if (existing) throw new HttpError(409, 'Este e-mail jï¿½ estï¿½ cadastrado.');
     const passwordHash = await bcrypt.hash(input.password, 10);
     const user = await this.userRepository.create({ name: input.name, email: input.email, passwordHash });
     return { user: publicUser(user), token: signToken(user.id) };
@@ -35,7 +35,7 @@ export class AuthService implements IAuthService {
 
   async me(userId: string) {
     const user = await this.userRepository.findById(userId);
-    if (!user) throw new HttpError(404, 'Usuário não encontrado.');
+    if (!user) throw new HttpError(404, 'User not found.');
     return { user: publicUser(user) };
   }
 }

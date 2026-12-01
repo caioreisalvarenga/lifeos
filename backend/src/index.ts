@@ -6,7 +6,7 @@ import { prisma } from './lib/prisma';
 const app = createApp();
 
 const server = app.listen(env.port, () => {
-  console.log(`[LifeOS] API disponível em http://localhost:${env.port}/api`);
+  console.log(`[LifeOS] API available at http://localhost:${env.port}/api`);
 });
 
 async function shutdown(signal: string) {

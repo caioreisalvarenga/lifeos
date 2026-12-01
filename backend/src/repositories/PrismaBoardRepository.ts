@@ -54,7 +54,7 @@ export class PrismaBoardRepository implements IBoardRepository {
 
   async assertOwner(boardId: string, userId: string) {
     const board = await this.prisma.board.findFirst({ where: { id: boardId, userId }, select: { id: true } });
-    if (!board) throw new HttpError(404, 'Quadro não encontrado.');
+    if (!board) throw new HttpError(404, 'Board not found.');
   }
 
   private async reindexCards(listId: string) {
@@ -80,7 +80,7 @@ export class PrismaBoardRepository implements IBoardRepository {
 
   async updateList(boardId: string, listId: string, data: { title?: string; position?: number }) {
     const existing = await this.prisma.boardList.findFirst({ where: { id: listId, boardId }, select: { id: true, position: true } });
-    if (!existing) throw new HttpError(404, 'Lista não encontrada.');
+    if (!existing) throw new HttpError(404, 'List not found.');
     if (data.title !== undefined) await this.prisma.boardList.update({ where: { id: listId }, data: { title: data.title } });
     if (data.position !== undefined && data.position !== existing.position) {
       const lists = await this.prisma.boardList.findMany({ where: { boardId }, orderBy: [{ position: 'asc' }, { createdAt: 'asc' }], select: { id: true } });
@@ -96,7 +96,7 @@ export class PrismaBoardRepository implements IBoardRepository {
 
   async deleteList(boardId: string, listId: string) {
     const existing = await this.prisma.boardList.findFirst({ where: { id: listId, boardId }, select: { id: true } });
-    if (!existing) throw new HttpError(404, 'Lista não encontrada.');
+    if (!existing) throw new HttpError(404, 'List not found.');
     await this.prisma.boardList.delete({ where: { id: listId } });
     await this.reindexLists(boardId);
     await this.touchBoard(boardId);
@@ -104,7 +104,7 @@ export class PrismaBoardRepository implements IBoardRepository {
 
   async createCard(boardId: string, data: { title: string; description: string; dueDate: Date | null; listId: string }) {
     const list = await this.prisma.boardList.findFirst({ where: { id: data.listId, boardId }, select: { id: true } });
-    if (!list) throw new HttpError(404, 'Lista não encontrada.');
+    if (!list) throw new HttpError(404, 'List not found.');
     const count = await this.prisma.boardCard.count({ where: { listId: data.listId } });
     const card = await this.prisma.boardCard.create({ data: { ...data, position: count } });
     await this.touchBoard(boardId);
@@ -113,11 +113,11 @@ export class PrismaBoardRepository implements IBoardRepository {
 
   async updateCard(boardId: string, cardId: string, data: any) {
     const existing = await this.prisma.boardCard.findFirst({ where: { id: cardId, list: { boardId } }, select: { id: true, listId: true, position: true } });
-    if (!existing) throw new HttpError(404, 'Cartão não encontrado.');
+    if (!existing) throw new HttpError(404, 'Card not found.');
     const targetListId = data.listId ?? existing.listId;
     if (data.listId && data.listId !== existing.listId) {
       const targetList = await this.prisma.boardList.findFirst({ where: { id: data.listId, boardId }, select: { id: true } });
-      if (!targetList) throw new HttpError(404, 'Lista de destino não encontrada.');
+      if (!targetList) throw new HttpError(404, 'Target list not found.');
     }
     const sameList = targetListId === existing.listId;
     if (!sameList) {
@@ -148,7 +148,7 @@ export class PrismaBoardRepository implements IBoardRepository {
 
   async deleteCard(boardId: string, cardId: string) {
     const existing = await this.prisma.boardCard.findFirst({ where: { id: cardId, list: { boardId } }, select: { id: true, listId: true } });
-    if (!existing) throw new HttpError(404, 'Cartão não encontrado.');
+    if (!existing) throw new HttpError(404, 'Card not found.');
     await this.prisma.boardCard.delete({ where: { id: cardId } });
     await this.reindexCards(existing.listId);
     await this.touchBoard(boardId);

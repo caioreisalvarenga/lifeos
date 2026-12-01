@@ -51,7 +51,7 @@ export class PrismaSettingsRepository implements ISettingsRepository {
       const noteIdByOldId = new Map<string, string>();
 
       for (const [index, page] of data.pages.entries()) {
-        const title = page.title?.trim() || 'Sem título';
+        const title = page.title?.trim() || 'Untitled';
         const created = await tx.page.create({
           data: {
             title, icon: page.icon?.trim() || '📄', content: page.content ?? '', userId,
@@ -98,7 +98,7 @@ export class PrismaSettingsRepository implements ISettingsRepository {
         const pageId = resolvePageId(note);
         const created = await tx.note.create({
           data: {
-            title: note.title?.trim() || 'Nova anotação', content: note.content ?? '', color: note.color ?? 'yellow',
+            title: note.title?.trim() || 'New note', content: note.content ?? '', color: note.color ?? 'yellow',
             pinned: note.pinned ?? false, userId, pageId: pageId ?? null,
             ...(safeDate(note.createdAt) ? { createdAt: safeDate(note.createdAt) } : {}),
             ...(safeDate(note.updatedAt) ? { updatedAt: safeDate(note.updatedAt) } : {}),
