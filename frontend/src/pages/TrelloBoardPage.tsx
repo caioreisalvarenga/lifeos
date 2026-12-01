@@ -87,7 +87,7 @@ export function TrelloBoardPage() {
       setTitleDraft(data.title);
       upsertBoard(summarizeBoard(data));
     } catch (loadError) {
-      setError(getErrorMessage(loadError, 'Não foi possível carregar o quadro.'));
+      setError(getErrorMessage(loadError, 'Could not load the board.'));
     } finally {
       setLoading(false);
     }
@@ -124,7 +124,7 @@ export function TrelloBoardPage() {
       syncBoard(next);
       setEditingTitle(false);
     } catch (saveError) {
-      setActionError(getErrorMessage(saveError, 'Não foi possível salvar o quadro.'));
+      setActionError(getErrorMessage(saveError, 'Could not save the board.'));
     } finally {
       setSavingBoard(false);
     }
@@ -142,7 +142,7 @@ export function TrelloBoardPage() {
       setNewListTitle('');
       setAddingList(false);
     } catch (createError) {
-      setActionError(getErrorMessage(createError, 'Não foi possível criar a lista.'));
+      setActionError(getErrorMessage(createError, 'Could not create the list.'));
     } finally {
       setCreatingList(false);
     }
@@ -160,7 +160,7 @@ export function TrelloBoardPage() {
         lists: board.lists.map((item) => (item.id === list.id ? { ...item, ...updated, cards: updated.cards ?? item.cards } : item)),
       });
     } catch (renameError) {
-      setActionError(getErrorMessage(renameError, 'Não foi possível renomear a lista.'));
+      setActionError(getErrorMessage(renameError, 'Could not rename the list.'));
     }
   }
 
@@ -173,7 +173,7 @@ export function TrelloBoardPage() {
       syncBoard({ ...board, lists: board.lists.filter((list) => list.id !== pendingDeleteList.id) });
       setPendingDeleteList(null);
     } catch (deleteError) {
-      setActionError(getErrorMessage(deleteError, 'Não foi possível excluir a lista.'));
+      setActionError(getErrorMessage(deleteError, 'Could not delete the list.'));
     } finally {
       setDeleting(false);
     }
@@ -196,7 +196,7 @@ export function TrelloBoardPage() {
       setNewCardTitle('');
       setAddingCardListId(null);
     } catch (createError) {
-      setActionError(getErrorMessage(createError, 'Não foi possível criar o cartão.'));
+      setActionError(getErrorMessage(createError, 'Could not create the card.'));
     } finally {
       setCreatingCard(false);
     }
@@ -229,7 +229,7 @@ export function TrelloBoardPage() {
       setEditingCard(null);
       setCardDraft(null);
     } catch (saveError) {
-      setActionError(getErrorMessage(saveError, 'Não foi possível salvar o cartão.'));
+      setActionError(getErrorMessage(saveError, 'Could not save the card.'));
     } finally {
       setSavingCard(false);
     }
@@ -254,7 +254,7 @@ export function TrelloBoardPage() {
       }
       setPendingDeleteCard(null);
     } catch (deleteError) {
-      setActionError(getErrorMessage(deleteError, 'Não foi possível excluir o cartão.'));
+      setActionError(getErrorMessage(deleteError, 'Could not delete the card.'));
     } finally {
       setDeleting(false);
     }
@@ -269,7 +269,7 @@ export function TrelloBoardPage() {
       removeBoard(boardId);
       navigate('/trello');
     } catch (deleteError) {
-      setActionError(getErrorMessage(deleteError, 'Não foi possível excluir o quadro.'));
+      setActionError(getErrorMessage(deleteError, 'Could not delete the board.'));
       setDeleting(false);
     }
   }
@@ -342,7 +342,7 @@ export function TrelloBoardPage() {
         <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-5 text-sm text-red-600 dark:text-red-400">
           <p>{error || 'Quadro não encontrado.'}</p>
           <div className="mt-3 flex gap-3">
-            <button type="button" onClick={() => void loadBoard()} className="font-medium underline">Tentar novamente</button>
+            <button type="button" onClick={() => void loadBoard()} className="font-medium underline">Try again</button>
             <Link to="/trello" className="font-medium underline">Voltar</Link>
           </div>
         </div>
@@ -382,8 +382,8 @@ export function TrelloBoardPage() {
                     }}
                   />
                   <div className="flex gap-2">
-                    <Button size="sm" onClick={() => void handleSaveBoard({ title: titleDraft })} loading={savingBoard}>Salvar</Button>
-                    <Button size="sm" variant="ghost" onClick={() => { setTitleDraft(board.title); setEditingTitle(false); }}>Cancelar</Button>
+                    <Button size="sm" onClick={() => void handleSaveBoard({ title: titleDraft })} loading={savingBoard}>Save</Button>
+                    <Button size="sm" variant="ghost" onClick={() => { setTitleDraft(board.title); setEditingTitle(false); }}>Cancel</Button>
                   </div>
                 </div>
               ) : (
@@ -413,7 +413,7 @@ export function TrelloBoardPage() {
                   onClick={() => void handleSaveBoard({ description: board.description })}
                   loading={savingBoard}
                 >
-                  Salvar descrição
+                  Save descrição
                 </Button>
                 <div className="flex items-center gap-1.5">
                   {BOARD_COLORS.map((item) => {
@@ -441,7 +441,7 @@ export function TrelloBoardPage() {
             <div className="flex items-center gap-2">
               <Button variant="danger" onClick={() => setPendingDeleteBoard(true)}>
                 <Trash2 className="h-4 w-4" />
-                Excluir quadro
+                Delete board
               </Button>
             </div>
           </div>
@@ -542,7 +542,7 @@ export function TrelloBoardPage() {
                     <div className="mt-2 flex items-center gap-2">
                       <Button size="sm" onClick={() => void handleCreateCard(list.id)} loading={creatingCard}>Adicionar</Button>
                       <Button size="sm" variant="ghost" onClick={() => { setAddingCardListId(null); setNewCardTitle(''); }}>
-                        Cancelar
+                        Cancel
                       </Button>
                     </div>
                   </div>
@@ -577,7 +577,7 @@ export function TrelloBoardPage() {
                 />
                 <div className="mt-2 flex items-center gap-2">
                   <Button size="sm" onClick={() => void handleCreateList()} loading={creatingList}>Adicionar lista</Button>
-                  <Button size="sm" variant="ghost" onClick={() => { setAddingList(false); setNewListTitle(''); }}>Cancelar</Button>
+                  <Button size="sm" variant="ghost" onClick={() => { setAddingList(false); setNewListTitle(''); }}>Cancel</Button>
                 </div>
               </div>
             ) : (
@@ -617,8 +617,8 @@ export function TrelloBoardPage() {
               Excluir
             </Button>
             <div className="flex-1" />
-            <Button variant="ghost" onClick={() => { setEditingCard(null); setCardDraft(null); }} disabled={savingCard}>Cancelar</Button>
-            <Button onClick={() => void handleSaveCard()} loading={savingCard}>Salvar</Button>
+            <Button variant="ghost" onClick={() => { setEditingCard(null); setCardDraft(null); }} disabled={savingCard}>Cancel</Button>
+            <Button onClick={() => void handleSaveCard()} loading={savingCard}>Save</Button>
           </>
         }
       >
@@ -672,9 +672,9 @@ export function TrelloBoardPage() {
 
       <ConfirmDialog
         open={pendingDeleteBoard}
-        title="Excluir quadro"
+        title="Delete board"
         description={`Excluir “${board.title}”? Todas as listas e cartões serão removidos.`}
-        confirmLabel="Excluir quadro"
+        confirmLabel="Delete board"
         danger
         loading={deleting}
         onConfirm={handleDeleteBoard}

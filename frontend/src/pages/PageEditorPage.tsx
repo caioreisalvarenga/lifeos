@@ -139,7 +139,7 @@ export function PageEditorPage() {
         if (axios.isAxiosError(loadFailure) && loadFailure.response?.status === 404) {
           setNotFound(true);
         } else {
-          setLoadError(getErrorMessage(loadFailure, 'Não foi possível carregar esta página.'));
+          setLoadError(getErrorMessage(loadFailure, 'Could not load this page.'));
         }
       } finally {
         setLoading(false);
@@ -195,7 +195,7 @@ export function PageEditorPage() {
       void useGoalsStore.getState().fetchGoals({ force: true });
       setActionError(null);
     } catch (refreshError) {
-      setActionError(getErrorMessage(refreshError, 'Não foi possível atualizar as metas.'));
+      setActionError(getErrorMessage(refreshError, 'Could not update goals.'));
     }
   }
 
@@ -204,11 +204,11 @@ export function PageEditorPage() {
     setCreatingGoal(true);
     setActionError(null);
     try {
-      const created = await goalsService.create({ title: 'Nova meta', pageId });
+      const created = await goalsService.create({ title: 'New goal', pageId });
       useGoalsStore.getState().upsertGoal(created);
       navigate(`/goals/${created.id}`);
     } catch (createError) {
-      setActionError(getErrorMessage(createError, 'Não foi possível criar a meta.'));
+      setActionError(getErrorMessage(createError, 'Could not create the goal.'));
     } finally {
       setCreatingGoal(false);
     }
@@ -221,7 +221,7 @@ export function PageEditorPage() {
       useGoalsStore.getState().upsertGoal(updated);
       await refreshGoals();
     } catch (completeError) {
-      setActionError(getErrorMessage(completeError, 'Não foi possível concluir a meta.'));
+      setActionError(getErrorMessage(completeError, 'Could not complete the goal.'));
     }
   }
 
@@ -242,7 +242,7 @@ export function PageEditorPage() {
       const note = await createNote({ pageId });
       navigate(`/notes/${note.id}`);
     } catch (createError) {
-      setNotesError(getErrorMessage(createError, 'Não foi possível criar a anotação.'));
+      setNotesError(getErrorMessage(createError, 'Could not create the note.'));
     } finally {
       setCreatingNote(false);
     }
@@ -272,7 +272,7 @@ export function PageEditorPage() {
       setPage((current) => (current ? { ...current, title: nextTitle, icon: nextIcon, content: nextContent } : current));
       scheduleSave({ title: nextTitle, icon: nextIcon, content: nextContent });
     } catch (e) {
-      setActionError(getErrorMessage(e, 'Não foi possível importar o arquivo.'));
+      setActionError(getErrorMessage(e, 'Could not import the file.'));
     }
   }
 
@@ -311,14 +311,14 @@ export function PageEditorPage() {
       setConfirmState(null);
     } catch (err) {
       if (confirmState.type === 'delete-note') {
-        setNotesError(getErrorMessage(err, 'Não foi possível excluir a anotação.'));
+        setNotesError(getErrorMessage(err, 'Could not delete the note.'));
       } else if (confirmState.type === 'delete-page') {
-        setActionError(getErrorMessage(err, 'Não foi possível excluir a página.'));
+        setActionError(getErrorMessage(err, 'Could not delete the page.'));
         setDeletingPage(false);
       } else if (confirmState.type === 'delete-goal') {
-        setActionError(getErrorMessage(err, 'Não foi possível excluir a meta.'));
+        setActionError(getErrorMessage(err, 'Could not delete the goal.'));
       } else {
-        setActionError(getErrorMessage(err, 'Não foi possível importar o arquivo.'));
+        setActionError(getErrorMessage(err, 'Could not import the file.'));
       }
     } finally {
       setConfirmLoading(false);
@@ -374,7 +374,7 @@ export function PageEditorPage() {
         <h1 className="mt-5 text-xl font-semibold tracking-tight">Não foi possível abrir a página</h1>
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">{loadError}</p>
         <Button className="mt-6" onClick={() => pageId && void loadPage(pageId)}>
-          Tentar novamente
+          Try again
         </Button>
       </div>
     );
@@ -391,7 +391,7 @@ export function PageEditorPage() {
           Ela pode ter sido excluída ou o endereço está incorreto.
         </p>
         <Link to="/pages" className="mt-6">
-          <Button>Voltar para Páginas</Button>
+          <Button>Voltar para Pages</Button>
         </Link>
       </div>
     );
@@ -406,7 +406,7 @@ export function PageEditorPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav className="flex min-w-0 items-center gap-1.5 text-[11px] text-faint" aria-label="Breadcrumb">
           <Link to="/pages" className="transition-colors hover:text-ink">
-            Páginas
+            Pages
           </Link>
           <ChevronRight className="h-3 w-3 shrink-0" />
           <span className="max-w-[240px] truncate text-muted">{title || page.title}</span>
@@ -516,7 +516,7 @@ export function PageEditorPage() {
             className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-2 text-[12px] font-medium text-muted transition-colors hover:border-accent/40 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
           >
             <Target className="h-3.5 w-3.5 text-accent" />
-            Metas
+            Goals
             <span className="rounded bg-black/5 px-1.5 py-0.5 text-[10px] tabular-nums text-faint dark:bg-white/10">
               {totalGoals === 0 ? '—' : `${completedGoals}/${totalGoals}`}
             </span>
@@ -529,7 +529,7 @@ export function PageEditorPage() {
             className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-2 text-[12px] font-medium text-muted transition-colors hover:border-accent/40 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
           >
             <StickyNote className="h-3.5 w-3.5 text-accent" />
-            Anotações
+            Notes
             <span className="rounded bg-black/5 px-1.5 py-0.5 text-[10px] tabular-nums text-faint dark:bg-white/10">
               {pageNotes.length}
             </span>
@@ -558,7 +558,7 @@ export function PageEditorPage() {
               <div>
                 <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                   <Target className="h-4 w-4 text-accent" />
-                  Metas
+                  Goals
                   <span className="rounded bg-black/5 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-faint dark:bg-white/10">
                     {totalGoals === 0 ? '0' : `${completedGoals}/${totalGoals}`}
                   </span>
@@ -578,7 +578,7 @@ export function PageEditorPage() {
                   loading={creatingGoal}
                 >
                   {!creatingGoal ? <Plus className="h-3.5 w-3.5" /> : null}
-                  Nova meta
+                  New goal
                 </Button>
                 <ChevronDown className={`h-4 w-4 text-faint transition-transform ${goalsInlineOpen ? 'rotate-180' : ''}`} />
               </div>
@@ -601,7 +601,7 @@ export function PageEditorPage() {
                 ) : (
                   <div className="rounded-xl border border-dashed border-line px-4 py-8 text-center">
                     <Target className="mx-auto h-5 w-5 text-faint" />
-                    <p className="mt-2 text-sm font-medium text-muted">Nenhuma meta ainda</p>
+                    <p className="mt-2 text-sm font-medium text-muted">No goals yet</p>
                     <p className="mt-1 text-xs text-faint">Crie uma meta em um clique para acompanhar este plano.</p>
                   </div>
                 )}
@@ -618,7 +618,7 @@ export function PageEditorPage() {
               <div>
                 <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                   <StickyNote className="h-4 w-4 text-accent" />
-                  Anotações
+                  Notes
                   <span className="rounded bg-black/5 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-faint dark:bg-white/10">
                     {pageNotes.length}
                   </span>
@@ -638,7 +638,7 @@ export function PageEditorPage() {
                   loading={creatingNote}
                 >
                   {!creatingNote ? <Plus className="h-3.5 w-3.5" /> : null}
-                  Nova anotação
+                  New note
                 </Button>
                 <ChevronDown className={`h-4 w-4 text-faint transition-transform ${notesInlineOpen ? 'rotate-180' : ''}`} />
               </div>
@@ -661,7 +661,7 @@ export function PageEditorPage() {
                 ) : (
                   <div className="rounded-xl border border-dashed border-line px-4 py-8 text-center">
                     <StickyNote className="mx-auto h-5 w-5 text-faint" />
-                    <p className="mt-2 text-sm font-medium text-muted">Nenhuma anotação ainda</p>
+                    <p className="mt-2 text-sm font-medium text-muted">No notes yet</p>
                     <p className="mt-1 text-xs text-faint">Capture ideias sem sair desta página.</p>
                   </div>
                 )}
@@ -681,7 +681,7 @@ export function PageEditorPage() {
       <Modal
         open={goalsPanelOpen}
         onClose={() => setGoalsPanelOpen(false)}
-        title="Metas da página"
+        title="Goals da página"
         description={
           totalGoals === 0
             ? 'Vincule objetivos a este plano.'
@@ -693,7 +693,7 @@ export function PageEditorPage() {
           <p className="text-xs text-faint">As metas desta página também aparecem no seu painel do Dashboard.</p>
           <Button size="sm" onClick={handleCreateGoal} loading={creatingGoal}>
             {!creatingGoal ? <Plus className="h-3.5 w-3.5" /> : null}
-            Nova meta
+            New goal
           </Button>
         </div>
 
@@ -728,7 +728,7 @@ export function PageEditorPage() {
           ) : (
             <div className="rounded-lg border border-dashed border-line px-4 py-10 text-center">
               <Target className="mx-auto h-5 w-5 text-faint" />
-              <p className="mt-2 text-sm font-medium text-muted">Nenhuma meta ainda</p>
+              <p className="mt-2 text-sm font-medium text-muted">No goals yet</p>
               <p className="mt-1 text-xs leading-relaxed text-faint">
                 Transforme este plano em resultados mensuráveis.
               </p>
@@ -740,7 +740,7 @@ export function PageEditorPage() {
       <Modal
         open={notesPanelOpen}
         onClose={() => setNotesPanelOpen(false)}
-        title="Anotações da página"
+        title="Notes da página"
         description={
           pageNotes.length === 0
             ? 'Contexto rápido para este plano.'
@@ -749,10 +749,10 @@ export function PageEditorPage() {
         size="lg"
       >
         <div className="flex items-center justify-between gap-3">
-          <p className="text-xs text-faint">Anotações vinculadas também aparecem em Anotações.</p>
+          <p className="text-xs text-faint">Notes vinculadas também aparecem em Notes.</p>
           <Button size="sm" onClick={handleCreateNote} loading={creatingNote}>
             {!creatingNote ? <Plus className="h-3.5 w-3.5" /> : null}
-            Nova anotação
+            New note
           </Button>
         </div>
 
@@ -778,7 +778,7 @@ export function PageEditorPage() {
           ) : (
             <div className="rounded-lg border border-dashed border-line px-4 py-10 text-center">
               <StickyNote className="mx-auto h-5 w-5 text-faint" />
-              <p className="mt-2 text-sm font-medium text-muted">Nenhuma anotação ainda</p>
+              <p className="mt-2 text-sm font-medium text-muted">No notes yet</p>
               <p className="mt-1 text-xs leading-relaxed text-faint">
                 Guarde ideias e detalhes junto desta página.
               </p>
@@ -798,11 +798,11 @@ export function PageEditorPage() {
         open={!!confirmState}
         title={
           confirmState?.type === 'delete-page'
-            ? 'Excluir página'
+            ? 'Delete page'
             : confirmState?.type === 'delete-goal'
-              ? 'Excluir meta'
+              ? 'Delete goal'
               : confirmState?.type === 'delete-note'
-                ? 'Excluir anotação'
+                ? 'Delete note'
                 : 'Importar arquivo'
         }
         description={
@@ -818,10 +818,10 @@ export function PageEditorPage() {
           confirmState?.type === 'import'
             ? 'Importar e substituir'
             : confirmState?.type === 'delete-page'
-              ? 'Excluir página'
+              ? 'Delete page'
               : confirmState?.type === 'delete-goal'
-                ? 'Excluir meta'
-                : 'Excluir anotação'
+                ? 'Delete goal'
+                : 'Delete note'
         }
         danger={confirmState?.type !== 'import'}
         loading={confirmLoading}

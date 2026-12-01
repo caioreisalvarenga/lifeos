@@ -114,7 +114,7 @@ export function NoteEditorPage() {
         if (axios.isAxiosError(loadFailure) && loadFailure.response?.status === 404) {
           setNotFound(true);
         } else {
-          setLoadError(getErrorMessage(loadFailure, 'Não foi possível carregar esta anotação.'));
+          setLoadError(getErrorMessage(loadFailure, 'Could not load this note.'));
         }
       } finally {
         setLoading(false);
@@ -169,7 +169,7 @@ export function NoteEditorPage() {
   }
 
   function handleTitleBlur() {
-    const finalTitle = title.trim() || 'Nova anotação';
+    const finalTitle = title.trim() || 'New note';
     setTitle(finalTitle);
     scheduleSave({ title: finalTitle });
   }
@@ -223,7 +223,7 @@ export function NoteEditorPage() {
         return;
       }
 
-      const nextTitle = imported.title || 'Nova anotação';
+      const nextTitle = imported.title || 'New note';
       const nextContent = imported.content ?? '';
       const nextColor = imported.color ?? 'yellow';
       const nextPinned = !!imported.pinned;
@@ -243,7 +243,7 @@ export function NoteEditorPage() {
         pageId: nextPageId || null,
       });
     } catch (e) {
-      setActionError(getErrorMessage(e, 'Não foi possível importar o arquivo.'));
+      setActionError(getErrorMessage(e, 'Could not import the file.'));
     }
   }
 
@@ -268,10 +268,10 @@ export function NoteEditorPage() {
       setConfirmState(null);
     } catch (err) {
       if (confirmState.type === 'delete') {
-        setActionError(getErrorMessage(err, 'Não foi possível excluir a anotação.'));
+        setActionError(getErrorMessage(err, 'Could not delete the note.'));
         setDeleting(false);
       } else {
-        setActionError(getErrorMessage(err, 'Não foi possível importar o arquivo.'));
+        setActionError(getErrorMessage(err, 'Could not import the file.'));
       }
     } finally {
       setConfirmLoading(false);
@@ -302,7 +302,7 @@ export function NoteEditorPage() {
         <h1 className="mt-5 text-xl font-semibold tracking-tight">Não foi possível abrir a anotação</h1>
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">{loadError}</p>
         <Button className="mt-6" onClick={() => noteId && void loadNote(noteId)}>
-          Tentar novamente
+          Try again
         </Button>
       </div>
     );
@@ -319,7 +319,7 @@ export function NoteEditorPage() {
           Ela pode ter sido excluída ou o endereço está incorreto.
         </p>
         <Link to="/notes" className="mt-6">
-          <Button>Voltar para Anotações</Button>
+          <Button>Voltar para Notes</Button>
         </Link>
       </div>
     );
@@ -333,7 +333,7 @@ export function NoteEditorPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav className="flex min-w-0 items-center gap-1.5 text-[11px] text-faint" aria-label="Breadcrumb">
           <Link to="/notes" className="transition-colors hover:text-ink">
-            Anotações
+            Notes
           </Link>
           <ChevronRight className="h-3 w-3 shrink-0" />
           <span className="max-w-[240px] truncate text-muted">{title || note.title}</span>
@@ -407,7 +407,7 @@ export function NoteEditorPage() {
                 (event.target as HTMLInputElement).blur();
               }
             }}
-            placeholder="Nova anotação"
+            placeholder="New note"
             aria-label="Título da anotação"
             maxLength={200}
             className="w-full bg-transparent text-[1.8rem] font-semibold leading-tight tracking-[-0.04em] text-ink placeholder:text-faint focus:outline-none sm:text-[2.3rem]"
@@ -534,7 +534,7 @@ export function NoteEditorPage() {
         </button>
 
         <p className="mt-4 text-[11px] leading-relaxed text-faint">
-          Anotações fixadas aparecem primeiro na lista e na barra lateral.
+          Notes fixadas aparecem primeiro na lista e na barra lateral.
         </p>
       </Modal>
 
@@ -572,19 +572,19 @@ export function NoteEditorPage() {
         ) : null}
 
         <p className="mt-5 border-t border-line pt-3 text-[11px] leading-relaxed text-faint">
-          Anotações vinculadas também aparecem na página correspondente.
+          Notes vinculadas também aparecem na página correspondente.
         </p>
       </Modal>
 
       <ConfirmDialog
         open={!!confirmState}
-        title={confirmState?.type === 'delete' ? 'Excluir anotação' : 'Importar arquivo'}
+        title={confirmState?.type === 'delete' ? 'Delete note' : 'Importar arquivo'}
         description={
           confirmState?.type === 'delete'
             ? `Excluir “${note.title}”?`
             : 'Importar este arquivo vai substituir o conteúdo desta anotação. Continuar?'
         }
-        confirmLabel={confirmState?.type === 'delete' ? 'Excluir anotação' : 'Importar e substituir'}
+        confirmLabel={confirmState?.type === 'delete' ? 'Delete note' : 'Importar e substituir'}
         danger={confirmState?.type !== 'import'}
         loading={confirmLoading}
         onConfirm={handleConfirmAction}

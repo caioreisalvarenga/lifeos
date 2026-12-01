@@ -14,15 +14,15 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { toast } from '../store/toast';
 
 const TYPE_OPTIONS: { value: FslType; label: string }[] = [
-  { value: 'FILM', label: 'Filme' },
-  { value: 'SERIES', label: 'Série' },
-  { value: 'BOOK', label: 'Livro' },
+  { value: 'FILM', label: 'Film' },
+  { value: 'SERIES', label: 'Series' },
+  { value: 'BOOK', label: 'Book' },
 ];
 
 const STATUS_OPTIONS: { value: FslStatus; label: string }[] = [
-  { value: 'PLANNED', label: 'Planejado' },
+  { value: 'PLANNED', label: 'Planned' },
   { value: 'IN_PROGRESS', label: 'Em andamento' },
-  { value: 'DONE', label: 'Concluído' },
+  { value: 'DONE', label: 'Done' },
 ];
 
 export function FslEditorPage() {
@@ -94,7 +94,7 @@ export function FslEditorPage() {
       upsertItem(data);
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.status === 404) setNotFound(true);
-      else setLoadError(getErrorMessage(err, 'Não foi possível carregar o item.'));
+      else setLoadError(getErrorMessage(err, 'Could not load the item.'));
     } finally {
       setLoading(false);
     }
@@ -119,13 +119,13 @@ export function FslEditorPage() {
   }, [itemId, upsertItem]);
 
   function handleTitleBlur() {
-    const finalTitle = title.trim() || 'Novo item';
+    const finalTitle = title.trim() || 'New item';
     setTitle(finalTitle);
     scheduleSave({ title: finalTitle });
   }
 
   function handleAutoFormat() {
-    const nextTitle = (title || 'Novo item').replace(/\s+/g, ' ').trim();
+    const nextTitle = (title || 'New item').replace(/\s+/g, ' ').trim();
     const nextReview = review.replace(/\r\n/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
     setTitle(nextTitle.charAt(0).toUpperCase() + nextTitle.slice(1));
     setReview(nextReview);
@@ -143,7 +143,7 @@ export function FslEditorPage() {
       toast.success('Item excluído.');
       navigate('/fsl', { replace: true });
     } catch (err) {
-      const msg = getErrorMessage(err, 'Não foi possível excluir o item.');
+      const msg = getErrorMessage(err, 'Could not delete the item.');
       setActionError(msg);
       toast.error(msg);
       setDeleting(false);
@@ -160,7 +160,7 @@ export function FslEditorPage() {
         <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-red-500/20 bg-red-500/10 text-red-500"><CircleAlert className="h-5 w-5" /></div>
         <h1 className="mt-5 text-xl font-semibold">Não foi possível abrir o item</h1>
         <p className="mt-2 text-sm text-muted">{loadError}</p>
-        <Button className="mt-6" onClick={() => itemId && void loadItem(itemId)}>Tentar novamente</Button>
+        <Button className="mt-6" onClick={() => itemId && void loadItem(itemId)}>Try again</Button>
       </div>
     );
   }
@@ -220,7 +220,7 @@ export function FslEditorPage() {
             value={title}
             onChange={(e) => { setTitle(e.target.value); if (e.target.value.trim()) scheduleSave({ title: e.target.value }); }}
             onBlur={handleTitleBlur}
-            placeholder="Novo item"
+            placeholder="New item"
             aria-label="Título"
             maxLength={200}
             className="w-full bg-transparent text-[1.8rem] font-semibold leading-tight tracking-[-0.04em] text-ink placeholder:text-faint focus:outline-none sm:text-[2.3rem]"
@@ -269,10 +269,10 @@ export function FslEditorPage() {
                 }}
               >
                 <option value="">Solto</option>
-                <optgroup label="Metas">
+                <optgroup label="Goals">
                   {goals.map((g) => <option key={g.id} value={`goal:${g.id}`}>{g.title}</option>)}
                 </optgroup>
-                <optgroup label="Anotações">
+                <optgroup label="Notes">
                   {notes.map((n) => <option key={n.id} value={`note:${n.id}`}>{n.title}</option>)}
                 </optgroup>
               </select>
@@ -295,9 +295,9 @@ export function FslEditorPage() {
 
       <ConfirmDialog
         open={confirmDelete}
-        title="Excluir item"
+        title="Delete item"
         description={`Excluir “${item.title}”?`}
-        confirmLabel="Excluir item"
+        confirmLabel="Delete item"
         danger
         loading={deleting}
         onConfirm={handleDelete}

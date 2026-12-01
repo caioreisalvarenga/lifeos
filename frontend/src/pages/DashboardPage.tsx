@@ -26,35 +26,35 @@ export function DashboardPage() {
 
       <section className="mt-10">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2"><Files className="h-4 w-4 text-accent" /><h2 className="text-sm font-semibold tracking-tight">Páginas</h2><span className="rounded bg-line/50 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-faint">{c.pages.length}</span></div>
-          <div className="flex items-center gap-2"><Button size="sm" variant="secondary" onClick={c.handleNewPage} loading={c.creatingPage}>{!c.creatingPage ? <Plus className="h-3.5 w-3.5" /> : null}Nova página</Button><Link to="/pages" className="inline-flex items-center gap-1 text-[11px] font-medium text-muted transition-colors hover:text-accent">Ver todas<ChevronRight className="h-3 w-3" /></Link></div>
+          <div className="flex items-center gap-2"><Files className="h-4 w-4 text-accent" /><h2 className="text-sm font-semibold tracking-tight">Pages</h2><span className="rounded bg-line/50 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-faint">{c.pages.length}</span></div>
+          <div className="flex items-center gap-2"><Button size="sm" variant="secondary" onClick={c.handleNewPage} loading={c.creatingPage}>{!c.creatingPage ? <Plus className="h-3.5 w-3.5" /> : null}New page</Button><Link to="/pages" className="inline-flex items-center gap-1 text-[11px] font-medium text-muted transition-colors hover:text-accent">Ver todas<ChevronRight className="h-3 w-3" /></Link></div>
         </div>
-        {c.pagesError ? <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-600 dark:text-red-400">{c.pagesError}<button type="button" onClick={() => void c.fetchPages({ force: true })} className="ml-2 font-medium underline">Tentar novamente</button></div>
+        {c.pagesError ? <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-600 dark:text-red-400">{c.pagesError}<button type="button" onClick={() => void c.fetchPages({ force: true })} className="ml-2 font-medium underline">Try again</button></div>
         : c.pagesLoading ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[0,1,2].map((i) => <div key={i} className="h-[200px] animate-pulse rounded-xl border border-line bg-surface" />)}</div>
         : c.pages.length > 0 ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{c.pages.map((page) => <PageCard key={page.id} page={page} />)}</div>
-        : <EmptyState icon={Files} title="Nenhuma página ainda" description="Crie uma página para começar a organizar seu conteúdo." action={<Button size="sm" onClick={c.handleNewPage} loading={c.creatingPage}><Plus className="h-3.5 w-3.5" />Criar página</Button>} />}
+        : <EmptyState icon={Files} title="No pages yet" description="Crie uma página para começar a organizar seu conteúdo." action={<Button size="sm" onClick={c.handleNewPage} loading={c.creatingPage}><Plus className="h-3.5 w-3.5" />Criar página</Button>} />}
       </section>
 
       <section className="mt-12">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2"><StickyNote className="h-4 w-4 text-accent" /><h2 className="text-sm font-semibold tracking-tight">Anotações</h2><span className="rounded bg-line/50 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-faint">{c.notes.length}</span></div>
-          <div className="flex items-center gap-2"><Button size="sm" variant="secondary" onClick={c.handleNewNote} loading={c.creatingNote}>{!c.creatingNote ? <Plus className="h-3.5 w-3.5" /> : null}Nova anotação</Button><Link to="/notes" className="inline-flex items-center gap-1 text-[11px] font-medium text-muted transition-colors hover:text-accent">Ver todas<ChevronRight className="h-3 w-3" /></Link></div>
+          <div className="flex items-center gap-2"><StickyNote className="h-4 w-4 text-accent" /><h2 className="text-sm font-semibold tracking-tight">Notes</h2><span className="rounded bg-line/50 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-faint">{c.notes.length}</span></div>
+          <div className="flex items-center gap-2"><Button size="sm" variant="secondary" onClick={c.handleNewNote} loading={c.creatingNote}>{!c.creatingNote ? <Plus className="h-3.5 w-3.5" /> : null}New note</Button><Link to="/notes" className="inline-flex items-center gap-1 text-[11px] font-medium text-muted transition-colors hover:text-accent">Ver todas<ChevronRight className="h-3 w-3" /></Link></div>
         </div>
-        {c.notesError ? <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-600 dark:text-red-400">{c.notesError}<button type="button" onClick={() => void c.fetchNotes({ force: true })} className="ml-2 font-medium underline">Tentar novamente</button></div>
+        {c.notesError ? <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-600 dark:text-red-400">{c.notesError}<button type="button" onClick={() => void c.fetchNotes({ force: true })} className="ml-2 font-medium underline">Try again</button></div>
         : c.notesLoading ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[0,1,2].map((i) => <div key={i} className="h-[220px] animate-pulse rounded-xl border border-line bg-surface" />)}</div>
         : c.notes.length > 0 ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{c.notes.map((note) => <NoteCard key={note.id} note={note} />)}</div>
-        : <EmptyState icon={StickyNote} title="Nenhuma anotação ainda" description="Crie uma anotação para registrar ideias e informações rápidas." action={<Button size="sm" onClick={c.handleNewNote} loading={c.creatingNote}><Plus className="h-3.5 w-3.5" />Criar anotação</Button>} />}
+        : <EmptyState icon={StickyNote} title="No notes yet" description="Crie uma anotação para registrar ideias e informações rápidas." action={<Button size="sm" onClick={c.handleNewNote} loading={c.creatingNote}><Plus className="h-3.5 w-3.5" />Criar anotação</Button>} />}
       </section>
 
       <section className="mt-12">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2"><Target className="h-4 w-4 text-accent" /><h2 className="text-sm font-semibold tracking-tight">Metas</h2><span className="rounded bg-line/50 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-faint">{c.goals.length}</span></div>
+          <div className="flex items-center gap-2"><Target className="h-4 w-4 text-accent" /><h2 className="text-sm font-semibold tracking-tight">Goals</h2><span className="rounded bg-line/50 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-faint">{c.goals.length}</span></div>
           <Link to="/goals" className="inline-flex items-center gap-1 text-[11px] font-medium text-muted transition-colors hover:text-accent">Ver todas<ChevronRight className="h-3 w-3" /></Link>
         </div>
         {c.goalsError ? <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-600 dark:text-red-400">{c.goalsError}</div>
         : c.goalsLoading ? <div className="space-y-3">{[0,1,2].map((i) => <div key={i} className="h-[118px] animate-pulse rounded-xl border border-line bg-surface" />)}</div>
         : c.goals.length > 0 ? <div className="space-y-3">{c.goals.map((goal) => <GoalCard key={goal.id} goal={goal} showPage />)}</div>
-        : <EmptyState icon={Target} title="Nenhuma meta ainda" description="Crie metas para acompanhar seu progresso." className="py-12" />}
+        : <EmptyState icon={Target} title="No goals yet" description="Crie metas para acompanhar seu progresso." className="py-12" />}
       </section>
     </div>
   );

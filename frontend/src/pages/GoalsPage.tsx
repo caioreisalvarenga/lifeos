@@ -13,12 +13,12 @@ export function GoalsPage() {
       <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
           <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-faint"><Target className="h-3.5 w-3.5" />Objetivos em movimento</div>
-          <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em]">Metas</h1>
+          <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em]">Goals</h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">Acompanhe todas as suas metas em um só lugar. Crie, edite, conclua e organize seu progresso.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
           <ExportImportMenu onExportCsv={c.exportCsv} onExportPdf={c.exportPdf} onImportFile={c.handleImport} />
-          <Button onClick={c.handleCreate} loading={c.creating}>{!c.creating ? <Plus className="h-4 w-4" /> : null}Nova meta</Button>
+          <Button onClick={c.handleCreate} loading={c.creating}>{!c.creating ? <Plus className="h-4 w-4" /> : null}New goal</Button>
         </div>
       </header>
       {c.actionError ? <div className="mt-5 flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-xs text-red-600 dark:text-red-400"><CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" /><p className="flex-1">{c.actionError}</p><button type="button" onClick={() => c.setActionError(null)} className="text-[11px] font-medium underline">fechar</button></div> : null}
@@ -27,14 +27,14 @@ export function GoalsPage() {
         <div className="relative w-full sm:max-w-xs"><Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-faint" /><input type="search" value={c.search} onChange={(e) => c.setSearch(e.target.value)} placeholder="Buscar metas…" className="field h-9 py-0 pl-9 text-xs" aria-label="Buscar metas" /></div>
         <p className="text-[11px] text-faint">{c.filtered.length} {c.filtered.length === 1 ? 'meta' : 'metas'}{c.search ? ' encontradas' : ' no total'}</p>
       </div>
-      {c.error ? <div className="mt-6 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-600 dark:text-red-400">{c.error}<button type="button" onClick={() => void c.loadGoals()} className="ml-2 font-medium underline">Tentar novamente</button></div> : null}
+      {c.error ? <div className="mt-6 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-600 dark:text-red-400">{c.error}<button type="button" onClick={() => void c.loadGoals()} className="ml-2 font-medium underline">Try again</button></div> : null}
       <section className="mt-6">
         {c.loading && c.goals.length === 0 ? <div className="space-y-3">{[0,1,2,3,4].map((i) => <div key={i} className="h-[118px] animate-pulse rounded-xl border border-line bg-surface" />)}</div>
         : c.filtered.length > 0 ? <div className="space-y-3">{c.filtered.map((goal) => <GoalCard key={goal.id} goal={goal} showPage onDelete={c.requestDelete} onComplete={c.handleComplete} />)}</div>
-        : c.goals.length === 0 ? <EmptyState icon={Target} title="Nenhuma meta ainda" description="Crie sua primeira meta e acompanhe seu progresso. Metas ficam vinculadas a uma página." action={<Button size="sm" onClick={c.handleCreate} loading={c.creating}>{!c.creating ? <Plus className="h-3.5 w-3.5" /> : null}Criar primeira meta</Button>} className="py-16" />
-        : <EmptyState icon={SearchX} title="Nenhuma meta encontrada" description={`Não encontramos nada com “${c.search}”.`} action={<Button size="sm" variant="secondary" onClick={() => c.setSearch('')}>Limpar busca</Button>} className="py-16" />}
+        : c.goals.length === 0 ? <EmptyState icon={Target} title="No goals yet" description="Crie sua primeira meta e acompanhe seu progresso. Goals ficam vinculadas a uma página." action={<Button size="sm" onClick={c.handleCreate} loading={c.creating}>{!c.creating ? <Plus className="h-3.5 w-3.5" /> : null}Create first goal</Button>} className="py-16" />
+        : <EmptyState icon={SearchX} title="No goals found" description={`Não encontramos nada com “${c.search}”.`} action={<Button size="sm" variant="secondary" onClick={() => c.setSearch('')}>Clear search</Button>} className="py-16" />}
       </section>
-      <ConfirmDialog open={!!c.pendingDelete} title="Excluir meta" description={c.pendingDelete ? `Excluir “${c.pendingDelete.title}”?` : 'Excluir esta meta?'} confirmLabel="Excluir meta" danger loading={c.deleting} onConfirm={c.confirmDelete} onClose={c.closeDelete} />
+      <ConfirmDialog open={!!c.pendingDelete} title="Delete goal" description={c.pendingDelete ? `Excluir “${c.pendingDelete.title}”?` : 'Excluir esta meta?'} confirmLabel="Delete goal" danger loading={c.deleting} onConfirm={c.confirmDelete} onClose={c.closeDelete} />
     </div>
   );
 }

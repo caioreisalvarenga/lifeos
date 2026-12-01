@@ -17,16 +17,16 @@ export function PagesPage() {
             <Files className="h-3.5 w-3.5" />
             Seu cérebro digital
           </div>
-          <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em]">Páginas</h1>
+          <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em]">Pages</h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
-            Páginas livres para pensar, planejar e conectar metas. Organize do seu jeito, sem estruturas rígidas.
+            Pages livres para pensar, planejar e conectar metas. Organize do seu jeito, sem estruturas rígidas.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
           <ExportImportMenu onExportCsv={c.exportCsv} onExportPdf={c.exportPdf} onImportFile={c.handleImport} />
           <Button onClick={c.handleCreate} loading={c.creating}>
             {!c.creating ? <Plus className="h-4 w-4" /> : null}
-            Nova página
+            New page
           </Button>
         </div>
       </header>
@@ -57,7 +57,7 @@ export function PagesPage() {
       {c.error ? (
         <div className="mt-6 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-600 dark:text-red-400">
           {c.error}
-          <button type="button" onClick={() => void c.fetchPages({ force: true })} className="ml-2 font-medium underline">Tentar novamente</button>
+          <button type="button" onClick={() => void c.fetchPages({ force: true })} className="ml-2 font-medium underline">Try again</button>
         </div>
       ) : null}
 
@@ -67,17 +67,17 @@ export function PagesPage() {
         ) : c.filtered.length > 0 ? (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{c.filtered.map((page) => <PageCard key={page.id} page={page} onDelete={c.requestDelete} />)}</div>
         ) : c.pages.length === 0 ? (
-          <EmptyState icon={Files} title="Seu espaço está em branco" description="Crie a primeira página para registrar ideias, planos e metas. Você pode começar com um plano anual, diário ou projeto." action={<Button size="sm" onClick={c.handleCreate} loading={c.creating}><Plus className="h-3.5 w-3.5" />Criar primeira página</Button>} className="py-16" />
+          <EmptyState icon={Files} title="Seu espaço está em branco" description="Crie a primeira página para registrar ideias, planos e metas. Você pode começar com um plano anual, diário ou projeto." action={<Button size="sm" onClick={c.handleCreate} loading={c.creating}><Plus className="h-3.5 w-3.5" />Create first page</Button>} className="py-16" />
         ) : (
-          <EmptyState icon={SearchX} title="Nenhuma página encontrada" description={`Não encontramos nada com “${c.search}”. Tente outro termo ou crie uma nova página.`} action={<Button size="sm" variant="secondary" onClick={() => c.setSearch('')}>Limpar busca</Button>} className="py-16" />
+          <EmptyState icon={SearchX} title="No pages found" description={`Não encontramos nada com “${c.search}”. Tente outro termo ou crie uma nova página.`} action={<Button size="sm" variant="secondary" onClick={() => c.setSearch('')}>Clear search</Button>} className="py-16" />
         )}
       </section>
 
       <ConfirmDialog
         open={!!c.pendingDelete}
-        title="Excluir página"
+        title="Delete page"
         description={c.pendingDelete ? `Excluir “${c.pendingDelete.title}” e todas as metas dentro dela?` : 'Excluir esta página?'}
-        confirmLabel="Excluir página"
+        confirmLabel="Delete page"
         danger
         loading={c.deleting}
         onConfirm={c.confirmDelete}

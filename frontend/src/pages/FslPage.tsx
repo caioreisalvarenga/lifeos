@@ -7,8 +7,8 @@ import { useFslController } from '../controllers/useFslController';
 import type { FslStatus, FslType } from '../types';
 import { cn } from '../lib/utils';
 
-const TYPE_META: Record<FslType, { label: string; icon: typeof Film }> = { FILM: { label: 'Filme', icon: Film }, SERIES: { label: 'Série', icon: Tv }, BOOK: { label: 'Livro', icon: Book } };
-const STATUS_META: Record<FslStatus, { label: string; className: string }> = { PLANNED: { label: 'Planejado', className: 'bg-amber-500/10 text-amber-600 dark:text-amber-400' }, IN_PROGRESS: { label: 'Em andamento', className: 'bg-blue-500/10 text-blue-600 dark:text-blue-400' }, DONE: { label: 'Concluído', className: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' } };
+const TYPE_META: Record<FslType, { label: string; icon: typeof Film }> = { FILM: { label: 'Film', icon: Film }, SERIES: { label: 'Series', icon: Tv }, BOOK: { label: 'Book', icon: Book } };
+const STATUS_META: Record<FslStatus, { label: string; className: string }> = { PLANNED: { label: 'Planned', className: 'bg-amber-500/10 text-amber-600 dark:text-amber-400' }, IN_PROGRESS: { label: 'Em andamento', className: 'bg-blue-500/10 text-blue-600 dark:text-blue-400' }, DONE: { label: 'Done', className: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' } };
 
 export function FslPage() {
   const c = useFslController();
@@ -17,11 +17,11 @@ export function FslPage() {
     <div className="mx-auto max-w-6xl animate-fade-in px-5 py-8 sm:px-8 lg:py-12">
       <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
-          <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-faint"><Library className="h-3.5 w-3.5" />Filmes, séries e livros</div>
+          <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-faint"><Library className="h-3.5 w-3.5" />Films, séries e livros</div>
           <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em]">FSL</h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">Organize o que assistir e ler. Vincule a metas ou anotações, ou deixe solto.</p>
         </div>
-        <Button onClick={c.handleCreate} loading={c.creating}>{!c.creating ? <Plus className="h-4 w-4" /> : null}Novo item</Button>
+        <Button onClick={c.handleCreate} loading={c.creating}>{!c.creating ? <Plus className="h-4 w-4" /> : null}New item</Button>
       </header>
       {c.actionError ? <div className="mt-5 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-xs text-red-600 dark:text-red-400">{c.actionError}</div> : null}
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -46,10 +46,10 @@ export function FslPage() {
             </a>
             <button type="button" onClick={() => c.requestDelete(item)} className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-md text-faint opacity-100 transition-colors hover:bg-red-500/10 hover:text-red-500 sm:opacity-0 sm:group-hover:opacity-100" aria-label={`Excluir ${item.title}`} title="Excluir"><Trash2 className="h-4 w-4" /></button>
           </div>); })}</div>
-        : c.items.length === 0 ? <EmptyState icon={Clapperboard} title="Nenhum item ainda" description="Adicione filmes, séries ou livros que você quer assistir ou ler." action={<Button size="sm" onClick={c.handleCreate} loading={c.creating}><Plus className="h-3.5 w-3.5" />Criar primeiro item</Button>} className="py-16" />
-        : <EmptyState icon={SearchX} title="Nenhum item encontrado" description={`Não encontramos nada com “${c.search}”.`} action={<Button size="sm" variant="secondary" onClick={() => c.setSearch('')}>Limpar busca</Button>} className="py-16" />}
+        : c.items.length === 0 ? <EmptyState icon={Clapperboard} title="No items yet" description="Adicione filmes, séries ou livros que você quer assistir ou ler." action={<Button size="sm" onClick={c.handleCreate} loading={c.creating}><Plus className="h-3.5 w-3.5" />Criar primeiro item</Button>} className="py-16" />
+        : <EmptyState icon={SearchX} title="No items found" description={`Não encontramos nada com “${c.search}”.`} action={<Button size="sm" variant="secondary" onClick={() => c.setSearch('')}>Clear search</Button>} className="py-16" />}
       </section>
-      <ConfirmDialog open={!!c.pendingDelete} title="Excluir item" description={c.pendingDelete ? `Excluir “${c.pendingDelete.title}”?` : 'Excluir este item?'} confirmLabel="Excluir item" danger loading={c.deleting} onConfirm={c.confirmDelete} onClose={c.closeDelete} />
+      <ConfirmDialog open={!!c.pendingDelete} title="Delete item" description={c.pendingDelete ? `Excluir “${c.pendingDelete.title}”?` : 'Excluir este item?'} confirmLabel="Delete item" danger loading={c.deleting} onConfirm={c.confirmDelete} onClose={c.closeDelete} />
     </div>
   );
 }

@@ -115,7 +115,7 @@ export function GoalEditorPage() {
         if (axios.isAxiosError(loadFailure) && loadFailure.response?.status === 404) {
           setNotFound(true);
         } else {
-          setLoadError(getErrorMessage(loadFailure, 'Não foi possível carregar esta meta.'));
+          setLoadError(getErrorMessage(loadFailure, 'Could not load this goal.'));
         }
       } finally {
         setLoading(false);
@@ -166,7 +166,7 @@ export function GoalEditorPage() {
   }
 
   function handleTitleBlur() {
-    const finalTitle = title.trim() || 'Nova meta';
+    const finalTitle = title.trim() || 'New goal';
     setTitle(finalTitle);
     scheduleSave({ title: finalTitle });
   }
@@ -233,7 +233,7 @@ export function GoalEditorPage() {
         return;
       }
 
-      const nextTitle = imported.title || 'Nova meta';
+      const nextTitle = imported.title || 'New goal';
       const nextDescription = imported.description ?? '';
       const nextStatus = imported.status ?? 'PENDING';
       const nextProgress = imported.progress ?? (nextStatus === 'DONE' ? 100 : 0);
@@ -257,7 +257,7 @@ export function GoalEditorPage() {
         pageId: nextPageId,
       });
     } catch (e) {
-      setActionError(getErrorMessage(e, 'Não foi possível importar o arquivo.'));
+      setActionError(getErrorMessage(e, 'Could not import the file.'));
     }
   }
 
@@ -282,10 +282,10 @@ export function GoalEditorPage() {
       setConfirmState(null);
     } catch (err) {
       if (confirmState.type === 'delete') {
-        setActionError(getErrorMessage(err, 'Não foi possível excluir a meta.'));
+        setActionError(getErrorMessage(err, 'Could not delete the goal.'));
         setDeleting(false);
       } else {
-        setActionError(getErrorMessage(err, 'Não foi possível importar o arquivo.'));
+        setActionError(getErrorMessage(err, 'Could not import the file.'));
       }
     } finally {
       setConfirmLoading(false);
@@ -314,7 +314,7 @@ export function GoalEditorPage() {
         <h1 className="mt-5 text-xl font-semibold tracking-tight">Não foi possível abrir a meta</h1>
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">{loadError}</p>
         <Button className="mt-6" onClick={() => goalId && void loadGoal(goalId)}>
-          Tentar novamente
+          Try again
         </Button>
       </div>
     );
@@ -331,7 +331,7 @@ export function GoalEditorPage() {
           Ela pode ter sido excluída ou o endereço está incorreto.
         </p>
         <Link to="/goals" className="mt-6">
-          <Button>Voltar para Metas</Button>
+          <Button>Voltar para Goals</Button>
         </Link>
       </div>
     );
@@ -344,7 +344,7 @@ export function GoalEditorPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav className="flex min-w-0 items-center gap-1.5 text-[11px] text-faint" aria-label="Breadcrumb">
           <Link to="/goals" className="transition-colors hover:text-ink">
-            Metas
+            Goals
           </Link>
           <ChevronRight className="h-3 w-3 shrink-0" />
           <span className="max-w-[240px] truncate text-muted">{title || goal.title}</span>
@@ -400,7 +400,7 @@ export function GoalEditorPage() {
                 (e.target as HTMLInputElement).blur();
               }
             }}
-            placeholder="Nova meta"
+            placeholder="New goal"
             aria-label="Título da meta"
             maxLength={160}
             className="w-full bg-transparent text-[1.8rem] font-semibold leading-tight tracking-[-0.04em] text-ink placeholder:text-faint focus:outline-none sm:text-[2.3rem]"
@@ -509,13 +509,13 @@ export function GoalEditorPage() {
 
       <ConfirmDialog
         open={!!confirmState}
-        title={confirmState?.type === 'delete' ? 'Excluir meta' : 'Importar arquivo'}
+        title={confirmState?.type === 'delete' ? 'Delete goal' : 'Importar arquivo'}
         description={
           confirmState?.type === 'delete'
             ? `Excluir “${goal.title}”?`
             : 'Importar este arquivo vai substituir os dados desta meta. Continuar?'
         }
-        confirmLabel={confirmState?.type === 'delete' ? 'Excluir meta' : 'Importar e substituir'}
+        confirmLabel={confirmState?.type === 'delete' ? 'Delete goal' : 'Importar e substituir'}
         danger={confirmState?.type !== 'import'}
         loading={confirmLoading}
         onConfirm={handleConfirmAction}
