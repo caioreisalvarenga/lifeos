@@ -45,7 +45,6 @@ lifeos/
 ├── backend/
 │   ├── prisma/
 │   │   ├── schema.prisma
-│   │   └── seed.js
 │   ├── src/
 │   │   ├── config/          # variáveis de ambiente
 │   │   ├── controllers/     # auth, pages, goals, notes, fsl, settings, dashboard
@@ -98,14 +97,6 @@ Na primeira subida, o container do backend:
 
 1. cria o banco SQLite em `/app/data/lifeos.db`;
 2. aplica o schema Prisma (`prisma db push`);
-3. executa o seed idempotente com o usuário e conteúdo demo.
-
-### Conta demo
-
-```text
-E-mail: demo@lifeos.app
-Senha:  lifeos123
-```
 
 Também é possível criar uma conta nova pela tela de login.
 
@@ -143,9 +134,8 @@ npm install --prefix frontend
 copy backend\.env.example backend\.env   # Windows
 # cp backend/.env.example backend/.env   # macOS/Linux
 
-# 3. banco + dados demo
+# 3. banco
 npm run db:push
-npm run db:seed
 
 # 4. subir API e frontend juntos
 npm run dev
@@ -163,10 +153,9 @@ O Vite faz proxy de `/api` para `http://localhost:4000`, então não há CORS no
 | `npm run dev` | Sobe backend + frontend |
 | `npm run build` | Build de produção dos dois apps |
 | `npm run db:push` | Aplica o schema Prisma no SQLite |
-| `npm run db:seed` | Popula usuário/páginas/metas demo |
 | `npm run docker:up` | `docker compose up --build` |
 | `npm run docker:down` | Derruba os containers |
-| `npm run setup` | Instala apps, aplica schema e roda seed |
+| `npm run setup` | Instala apps e aplica schema |
 
 No backend também há `npm run dev`, `npm run build`, `npm run start`, `npm run db:studio`.
 No frontend: `npm run dev`, `npm run build`, `npm run preview`, `npm run typecheck`.
@@ -262,7 +251,7 @@ Tipos: `FILM`, `SERIES`, `BOOK`. Status: `PLANNED`, `IN_PROGRESS`, `DONE`. `goal
 ```bash
 curl -X POST http://localhost:4000/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"demo@lifeos.app","password":"lifeos123"}'
+  -d '{"email":"seu@email.com","password":"sua-senha"}'
 ```
 
 ---
@@ -344,7 +333,7 @@ O restante do código (controllers, services e frontend) continua funcionando.
 
 ### Dependências
 
-As versões estão travadas nos `package-lock.json`. O `npm audit` pode reportar avisos em dependências transitivas da CLI do Prisma (usada apenas em build/seed) e do ecossistema Tiptap/React Router. Não há vulnerabilidades críticas; as correções disponíveis exigem upgrades de major (Tiptap 3 / React Router 7) e devem ser feitas com uma rodada de regressão visual.
+As versões estão travadas nos `package-lock.json`. O `npm audit` pode reportar avisos em dependências transitivas da CLI do Prisma (usada apenas em build) e do ecossistema Tiptap/React Router. Não há vulnerabilidades críticas; as correções disponíveis exigem upgrades de major (Tiptap 3 / React Router 7) e devem ser feitas com uma rodada de regressão visual.
 
 ---
 
