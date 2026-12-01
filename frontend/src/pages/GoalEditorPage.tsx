@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import {
+import { useI18n } from '../i18n';
   CalendarDays,
   ChevronRight,
   CircleAlert,
@@ -33,6 +34,7 @@ import { parseGoalsCsv, parseSingleGoalFromText, readImportFile } from '../lib/e
 import { formatGoalFields } from '../lib/format';
 
 export function GoalEditorPage() {
+  const { t } = useI18n();
   const { goalId } = useParams<{ goalId: string }>();
   const navigate = useNavigate();
 
@@ -229,7 +231,7 @@ export function GoalEditorPage() {
       const { kind, text } = await readImportFile(file);
       const imported = kind === 'pdf' ? parseSingleGoalFromText(text, file.name) : (parseGoalsCsv(text)[0] ?? null);
       if (!imported) {
-        setActionError('Nenhuma meta válida encontrada no arquivo.');
+        setActionError('t('goals.noResultsTitle')');
         return;
       }
 
@@ -311,7 +313,7 @@ export function GoalEditorPage() {
         <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-red-500/20 bg-red-500/10 text-red-500">
           <CircleAlert className="h-5 w-5" />
         </div>
-        <h1 className="mt-5 text-xl font-semibold tracking-tight">Não foi possível abrir a meta</h1>
+        <h1 className="mt-5 text-xl font-semibold tracking-tight">{t('notFound.openError')} {t('goals.title').toLowerCase()}</h1>
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">{loadError}</p>
         <Button className="mt-6" onClick={() => goalId && void loadGoal(goalId)}>
           Try again
@@ -326,9 +328,9 @@ export function GoalEditorPage() {
         <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-line bg-surface text-muted">
           <Cloud className="h-5 w-5" />
         </div>
-        <h1 className="mt-5 text-xl font-semibold tracking-tight">Meta não encontrada</h1>
+        <h1 className="mt-5 text-xl font-semibold tracking-tight">{t('notFound.goalTitle')}</h1>
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">
-          Ela pode ter sido excluída ou o endereço está incorreto.
+          t('common.tryAgain')
         </p>
         <Link to="/goals" className="mt-6">
           <Button>Voltar para Goals</Button>
@@ -355,7 +357,7 @@ export function GoalEditorPage() {
             type="button"
             onClick={handleAutoFormat}
             className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-elevated px-3 text-sm font-medium text-ink transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-            title="Formatação automática"
+            title={t("editor.autoFormat")}
           >
             <Wand2 className="h-4 w-4" />
             Formatar
@@ -401,7 +403,7 @@ export function GoalEditorPage() {
               }
             }}
             placeholder="New goal"
-            aria-label="Título da meta"
+            aria-label="{t('common.title')} da meta"
             maxLength={160}
             className="w-full bg-transparent text-[1.8rem] font-semibold leading-tight tracking-[-0.04em] text-ink placeholder:text-faint focus:outline-none sm:text-[2.3rem]"
           />
@@ -423,13 +425,13 @@ export function GoalEditorPage() {
 
       <div className="mx-auto mt-8 max-w-3xl space-y-6">
         <section className="rounded-xl border border-line bg-surface p-5">
-          <label htmlFor="goal-description" className="field-label">Descrição</label>
+          <label htmlFor="goal-description" className="field-label">{t('common.description')}</label>
           <textarea
             id="goal-description"
             value={description}
             onChange={(e) => handleDescriptionChange(e.target.value)}
             className="field min-h-[120px] resize-y"
-            placeholder="Como você vai medir o sucesso? Qual o próximo passo?"
+            placeholder="t('goalEditor.descriptionPlaceholder')"
             maxLength={2000}
           />
         </section>
@@ -437,7 +439,7 @@ export function GoalEditorPage() {
         <section className="rounded-xl border border-line bg-surface p-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="goal-page" className="field-label">Página</label>
+              <label htmlFor="goal-page" className="field-label">{t('goalEditor.page')}</label>
               <select
                 id="goal-page"
                 value={pageId}

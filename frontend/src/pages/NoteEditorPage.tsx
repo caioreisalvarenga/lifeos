@@ -7,6 +7,7 @@ import { useNotesStore } from '../store/notes';
 import { usePagesStore } from '../store/pages';
 import type { Note, NoteColor, NoteInput } from '../types';
 import {
+import { useI18n } from '../i18n';
   NOTE_COLORS,
   NOTE_COLOR_META,
   cn,
@@ -27,6 +28,7 @@ import {
 import { formatNoteFields } from '../lib/format';
 
 export function NoteEditorPage() {
+  const { t } = useI18n();
   const { noteId } = useParams<{ noteId: string }>();
   const navigate = useNavigate();
 
@@ -219,7 +221,7 @@ export function NoteEditorPage() {
       const { kind, text } = await readImportFile(file);
       const imported = kind === 'pdf' ? parseSingleNoteFromText(text, file.name) : (parseNotesCsv(text)[0] ?? null);
       if (!imported) {
-        setActionError('Nenhuma anotação válida encontrada no arquivo.');
+        setActionError('t('notes.noResultsTitle')');
         return;
       }
 
@@ -299,7 +301,7 @@ export function NoteEditorPage() {
         <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-red-500/20 bg-red-500/10 text-red-500">
           <CircleAlert className="h-5 w-5" />
         </div>
-        <h1 className="mt-5 text-xl font-semibold tracking-tight">Não foi possível abrir a anotação</h1>
+        <h1 className="mt-5 text-xl font-semibold tracking-tight">{t('notFound.openError')} {t('notes.noteLabel').toLowerCase()}</h1>
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">{loadError}</p>
         <Button className="mt-6" onClick={() => noteId && void loadNote(noteId)}>
           Try again
@@ -314,9 +316,9 @@ export function NoteEditorPage() {
         <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-line bg-surface text-muted">
           <Cloud className="h-5 w-5" />
         </div>
-        <h1 className="mt-5 text-xl font-semibold tracking-tight">Anotação não encontrada</h1>
+        <h1 className="mt-5 text-xl font-semibold tracking-tight">{t('notFound.noteTitle')}</h1>
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">
-          Ela pode ter sido excluída ou o endereço está incorreto.
+          t('common.tryAgain')
         </p>
         <Link to="/notes" className="mt-6">
           <Button>Voltar para Notes</Button>
@@ -344,7 +346,7 @@ export function NoteEditorPage() {
             type="button"
             onClick={handleAutoFormat}
             className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-elevated px-3 text-sm font-medium text-ink transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-            title="Formatação automática"
+            title={t("editor.autoFormat")}
           >
             <Wand2 className="h-4 w-4" />
             Formatar
@@ -408,7 +410,7 @@ export function NoteEditorPage() {
               }
             }}
             placeholder="New note"
-            aria-label="Título da anotação"
+            aria-label={t('common.title')}
             maxLength={200}
             className="w-full bg-transparent text-[1.8rem] font-semibold leading-tight tracking-[-0.04em] text-ink placeholder:text-faint focus:outline-none sm:text-[2.3rem]"
           />
@@ -450,7 +452,7 @@ export function NoteEditorPage() {
             className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-[12px] font-medium text-muted transition-colors hover:border-accent/40 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
           >
             <Palette className="h-3.5 w-3.5 text-accent" />
-            Aparência
+            {t('settings.appearance')}
             <span className={cn('h-2.5 w-2.5 rounded-full', meta.dot)} />
           </button>
 
@@ -460,7 +462,7 @@ export function NoteEditorPage() {
             className="inline-flex min-w-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-[12px] font-medium text-muted transition-colors hover:border-accent/40 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
           >
             <Link2 className="h-3.5 w-3.5 text-accent" />
-            Página
+                  {t('noteEditor.page')}
             <span className="max-w-[140px] truncate rounded bg-black/5 px-1.5 py-0.5 text-[10px] text-faint dark:bg-white/10">
               {linkedPage ? `${linkedPage.icon} ${linkedPage.title}` : 'Avulsa'}
             </span>
@@ -478,8 +480,8 @@ export function NoteEditorPage() {
           <textarea
             value={content}
             onChange={(event) => handleContentChange(event.target.value)}
-            placeholder="Escreva sua anotação…"
-            aria-label="Conteúdo da anotação"
+                placeholder={t("noteEditor.contentPlaceholder")}
+            aria-label={t('noteEditor.contentPlaceholder')}
             className="min-h-[52vh] w-full resize-y bg-transparent text-base leading-7 text-ink placeholder:text-faint focus:outline-none"
           />
         </div>
@@ -488,8 +490,8 @@ export function NoteEditorPage() {
       <Modal
         open={appearanceOpen}
         onClose={() => setAppearanceOpen(false)}
-        title="Aparência"
-        description="Escolha a cor e destaque esta anotação no topo."
+        title="{t('settings.appearance')}"
+        description="t('noteEditor.color')"
       >
         <div>
           <span className="field-label">Cor</span>
@@ -541,19 +543,19 @@ export function NoteEditorPage() {
       <Modal
         open={pagePickerOpen}
         onClose={() => setPagePickerOpen(false)}
-        title="Página vinculada"
-        description="Conecte esta anotação a uma página ou deixe avulsa."
+        title={t("noteEditor.linkToPage")}
+        description="t('noteEditor.linkToPage')"
       >
         <label htmlFor="note-page" className="field-label">
-          Página
-        </label>
+                  {t('noteEditor.page')}
+                </label>
         <select
           id="note-page"
           value={pageId}
           onChange={(event) => handlePageChange(event.target.value)}
           className="field"
         >
-          <option value="">Anotação avulsa</option>
+          <option value="">{t('notes.standalone')}</option>
           {pages.map((page) => (
             <option key={page.id} value={page.id}>
               {page.icon} {page.title}
@@ -566,13 +568,13 @@ export function NoteEditorPage() {
             to={`/pages/${linkedPage.id}`}
             className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-accent transition-opacity hover:opacity-80"
           >
-            Abrir página “{linkedPage.title}”
+                {`${t("common.open")} ${linkedPage.title}`}
             <ChevronRight className="h-3 w-3" />
           </Link>
         ) : null}
 
         <p className="mt-5 border-t border-line pt-3 text-[11px] leading-relaxed text-faint">
-          Notes vinculadas também aparecem na página correspondente.
+          t('pageEditor.linkedNotes')
         </p>
       </Modal>
 
@@ -582,7 +584,7 @@ export function NoteEditorPage() {
         description={
           confirmState?.type === 'delete'
             ? `Excluir “${note.title}”?`
-            : 'Importar este arquivo vai substituir o conteúdo desta anotação. Continuar?'
+            : 't('notes.deleteDesc', { title: '' })'
         }
         confirmLabel={confirmState?.type === 'delete' ? 'Delete note' : 'Importar e substituir'}
         danger={confirmState?.type !== 'import'}

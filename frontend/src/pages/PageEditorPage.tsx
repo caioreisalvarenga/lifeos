@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import {
+import { useI18n } from '../i18n';
   ChevronDown,
   ChevronRight,
   CircleAlert,
@@ -37,6 +38,7 @@ import {
 const EMOJIS = ['📄', '🚀', '🌱', '💼', '🎯', '📚', '💡', '🧘', '💰', '✈️', '🏋️', '❤️'];
 
 export function PageEditorPage() {
+  const { t } = useI18n();
   const { pageId } = useParams<{ pageId: string }>();
   const navigate = useNavigate();
 
@@ -260,7 +262,7 @@ export function PageEditorPage() {
       const { kind, text } = await readImportFile(file);
       const imported = kind === 'pdf' ? parseSinglePageFromText(text, file.name) : (parsePagesCsv(text)[0] ?? null);
       if (!imported) {
-        setActionError('Nenhuma página válida encontrada no arquivo.');
+        setActionError('t('pages.noResultsTitle')');
         return;
       }
 
@@ -333,7 +335,7 @@ export function PageEditorPage() {
   }
 
   function handleTitleBlur() {
-    const finalTitle = title.trim() || 'Sem título';
+    const finalTitle = title.trim() || t('pages.untitled');
     setTitle(finalTitle);
     scheduleSave({ title: finalTitle });
   }
@@ -371,7 +373,7 @@ export function PageEditorPage() {
         <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-red-500/20 bg-red-500/10 text-red-500">
           <CircleAlert className="h-5 w-5" />
         </div>
-        <h1 className="mt-5 text-xl font-semibold tracking-tight">Não foi possível abrir a página</h1>
+        <h1 className="mt-5 text-xl font-semibold tracking-tight">{t('notFound.openError')} {t('pages.title').toLowerCase()}</h1>
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">{loadError}</p>
         <Button className="mt-6" onClick={() => pageId && void loadPage(pageId)}>
           Try again
@@ -386,9 +388,9 @@ export function PageEditorPage() {
         <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-line bg-surface text-muted">
           <Cloud className="h-5 w-5" />
         </div>
-        <h1 className="mt-5 text-xl font-semibold tracking-tight">Página não encontrada</h1>
+        <h1 className="mt-5 text-xl font-semibold tracking-tight">{t('notFound.pageTitle')}</h1>
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">
-          Ela pode ter sido excluída ou o endereço está incorreto.
+          t('common.tryAgain')
         </p>
         <Link to="/pages" className="mt-6">
           <Button>Voltar para Pages</Button>
@@ -455,8 +457,8 @@ export function PageEditorPage() {
             type="button"
             onClick={() => setEmojiOpen((current) => !current)}
             className="flex h-12 w-12 items-center justify-center rounded-xl border border-line bg-surface text-3xl transition-colors hover:bg-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 sm:h-14 sm:w-14 sm:text-4xl"
-            aria-label="Alterar ícone da página"
-            title="Alterar ícone"
+            aria-label={t('pageEditor.changeIcon')}
+            title={t("pageEditor.changeIcon")}
           >
             {page.icon}
           </button>
@@ -467,7 +469,7 @@ export function PageEditorPage() {
                 type="button"
                 className="fixed inset-0 z-30 cursor-default"
                 onClick={() => setEmojiOpen(false)}
-                aria-label="Fechar seletor de ícone"
+                aria-label={t('common.close')}
               />
               <div className="absolute left-0 top-full z-40 mt-2 grid w-60 animate-scale-in grid-cols-6 gap-1 rounded-xl border border-line bg-elevated p-2 shadow-float">
                 {EMOJIS.map((emoji) => (
@@ -476,7 +478,7 @@ export function PageEditorPage() {
                     type="button"
                     onClick={() => handleIcon(emoji)}
                     className="flex h-8 w-8 items-center justify-center rounded-md text-lg transition-colors hover:bg-line/50"
-                    aria-label={`Usar ícone ${emoji}`}
+                    aria-label={emoji}
                   >
                     {emoji}
                   </button>
@@ -497,8 +499,8 @@ export function PageEditorPage() {
                 (event.target as HTMLInputElement).blur();
               }
             }}
-            placeholder="Sem título"
-            aria-label="Título da página"
+            placeholder={t("pages.untitled")}
+            aria-label={t('common.title')}
             maxLength={200}
             className="w-full bg-transparent text-[1.8rem] font-semibold leading-tight tracking-[-0.04em] text-ink placeholder:text-faint focus:outline-none sm:text-[2.3rem]"
           />
@@ -564,7 +566,7 @@ export function PageEditorPage() {
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-faint">
-                  {totalGoals === 0 ? 'Vincule objetivos a este plano.' : `${completedGoals} de ${totalGoals} concluídas.`}
+                  {totalGoals === 0 ? 't('pageEditor.noGoals')' : t('common.completedCount', { done: completedGoals, total: totalGoals })}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -624,7 +626,7 @@ export function PageEditorPage() {
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-faint">
-                  {pageNotes.length === 0 ? 'Contexto rápido para este plano.' : `${pageNotes.length} vinculada${pageNotes.length === 1 ? '' : 's'}.`}
+                  {pageNotes.length === 0 ? 't('pageEditor.noGoals')' : `${pageNotes.length} vinculada${pageNotes.length === 1 ? '' : 's'}.`}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -662,7 +664,7 @@ export function PageEditorPage() {
                   <div className="rounded-xl border border-dashed border-line px-4 py-8 text-center">
                     <StickyNote className="mx-auto h-5 w-5 text-faint" />
                     <p className="mt-2 text-sm font-medium text-muted">No notes yet</p>
-                    <p className="mt-1 text-xs text-faint">Capture ideias sem sair desta página.</p>
+                    <p className="mt-1 text-xs text-faint">t('pageEditor.noLinkedNotes')</p>
                   </div>
                 )}
 
@@ -681,16 +683,16 @@ export function PageEditorPage() {
       <Modal
         open={goalsPanelOpen}
         onClose={() => setGoalsPanelOpen(false)}
-        title="Goals da página"
+        title={t("pageEditor.goals")}
         description={
           totalGoals === 0
-            ? 'Vincule objetivos a este plano.'
-            : `${completedGoals} de ${totalGoals} concluídas.`
+            ? 't('pageEditor.noGoals')'
+            : t('common.completedCount', { done: completedGoals, total: totalGoals })
         }
         size="lg"
       >
         <div className="flex items-center justify-between gap-3">
-          <p className="text-xs text-faint">As metas desta página também aparecem no seu painel do Dashboard.</p>
+          <p className="text-xs text-faint">t('pageEditor.noGoals')</p>
           <Button size="sm" onClick={handleCreateGoal} loading={creatingGoal}>
             {!creatingGoal ? <Plus className="h-3.5 w-3.5" /> : null}
             New goal
@@ -700,7 +702,7 @@ export function PageEditorPage() {
         {totalGoals > 0 ? (
           <div className="mt-4 rounded-lg border border-line bg-canvas/60 px-3 py-2.5">
             <div className="mb-1.5 flex items-center justify-between text-[10px] text-faint">
-              <span>Progresso da página</span>
+              <span>t('common.progress')</span>
               <span className="font-medium tabular-nums text-muted">{pageProgress}%</span>
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-line/70">
@@ -730,7 +732,7 @@ export function PageEditorPage() {
               <Target className="mx-auto h-5 w-5 text-faint" />
               <p className="mt-2 text-sm font-medium text-muted">No goals yet</p>
               <p className="mt-1 text-xs leading-relaxed text-faint">
-                Transforme este plano em resultados mensuráveis.
+                t('pageEditor.noGoals')
               </p>
             </div>
           )}
@@ -740,16 +742,16 @@ export function PageEditorPage() {
       <Modal
         open={notesPanelOpen}
         onClose={() => setNotesPanelOpen(false)}
-        title="Notes da página"
+        title={t("pageEditor.linkedNotes")}
         description={
           pageNotes.length === 0
-            ? 'Contexto rápido para este plano.'
-            : `${pageNotes.length} ${pageNotes.length === 1 ? 'anotação' : 'anotações'} vinculadas.`
+            ? 't('pageEditor.noGoals')'
+            : ``${pageNotes.length} ${pageNotes.length === 1 ? t('notes.countNote') : t('notes.countNotes')}``
         }
         size="lg"
       >
         <div className="flex items-center justify-between gap-3">
-          <p className="text-xs text-faint">Notes vinculadas também aparecem em Notes.</p>
+          <p className="text-xs text-faint">t('pageEditor.linkedNotes')</p>
           <Button size="sm" onClick={handleCreateNote} loading={creatingNote}>
             {!creatingNote ? <Plus className="h-3.5 w-3.5" /> : null}
             New note
@@ -780,7 +782,7 @@ export function PageEditorPage() {
               <StickyNote className="mx-auto h-5 w-5 text-faint" />
               <p className="mt-2 text-sm font-medium text-muted">No notes yet</p>
               <p className="mt-1 text-xs leading-relaxed text-faint">
-                Guarde ideias e detalhes junto desta página.
+                t('pageEditor.noLinkedNotes')
               </p>
             </div>
           )}
@@ -812,7 +814,7 @@ export function PageEditorPage() {
               ? `Excluir “${confirmState.goal.title}”?`
               : confirmState?.type === 'delete-note'
                 ? `Excluir “${confirmState.note.title}”?`
-                : 'Importar este arquivo vai substituir o conteúdo desta página. Continuar?'
+                : 't('pages.deleteDesc', { title: '' })'
         }
         confirmLabel={
           confirmState?.type === 'import'

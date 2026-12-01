@@ -4,6 +4,7 @@ import TaskList from '@tiptap/extension-task-list';
 import TaskItem from '@tiptap/extension-task-item';
 import Placeholder from '@tiptap/extension-placeholder';
 import {
+import { useI18n } from '../../i18n';
   Bold,
   Code2,
   Heading1,
@@ -74,14 +75,14 @@ function Toolbar({ editor }: { editor: Editor }) {
   return (
     <div className="sticky top-14 z-20 -mx-1 mb-5 flex flex-wrap items-center gap-0.5 rounded-xl border border-line bg-canvas/90 px-2 py-1.5 backdrop-blur md:top-0">
       <ToolbarButton
-        label="Título 1"
+        label="{t('common.title')} 1"
         active={editor.isActive('heading', { level: 1 })}
         onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
       >
         <Heading1 className="h-3.5 w-3.5" />
       </ToolbarButton>
       <ToolbarButton
-        label="Título 2"
+        label="{t('common.title')} 2"
         active={editor.isActive('heading', { level: 2 })}
         onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
       >
@@ -98,7 +99,7 @@ function Toolbar({ editor }: { editor: Editor }) {
         <Bold className="h-3.5 w-3.5" />
       </ToolbarButton>
       <ToolbarButton
-        label="Itálico"
+        label={t("editor.italic")}
         active={editor.isActive('italic')}
         onClick={() => editor.chain().focus().toggleItalic().run()}
       >
@@ -112,7 +113,7 @@ function Toolbar({ editor }: { editor: Editor }) {
         <Strikethrough className="h-3.5 w-3.5" />
       </ToolbarButton>
       <ToolbarButton
-        label="Código"
+        label={t("editor.code")}
         active={editor.isActive('code')}
         onClick={() => editor.chain().focus().toggleCode().run()}
       >
@@ -143,7 +144,7 @@ function Toolbar({ editor }: { editor: Editor }) {
         <ListOrdered className="h-3.5 w-3.5" />
       </ToolbarButton>
       <ToolbarButton
-        label="Citação"
+        label={t("editor.quote")}
         active={editor.isActive('blockquote')}
         onClick={() => editor.chain().focus().toggleBlockquote().run()}
       >
@@ -153,7 +154,7 @@ function Toolbar({ editor }: { editor: Editor }) {
       <span className="mx-1 h-4 w-px bg-line" />
 
       <ToolbarButton
-        label="Formatação automática"
+        label={t("editor.autoFormat")}
         onClick={() => {
           const formatted = formatPageContent(JSON.stringify(editor.getJSON()));
           try {
@@ -184,13 +185,14 @@ function Toolbar({ editor }: { editor: Editor }) {
       </ToolbarButton>
 
       <span className="ml-auto hidden pr-1 text-[10px] text-faint sm:block">
-        Alterações salvas automaticamente
+        {t('editor.savedAutomatically')}
       </span>
     </div>
   );
 }
 
 export function RichTextEditor({ content, onChange }: RichTextEditorProps) {
+  const { t } = useI18n();
   const editor = useEditor({
     extensions: [
       StarterKit.configure({

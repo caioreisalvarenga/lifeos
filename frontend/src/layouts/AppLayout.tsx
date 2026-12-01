@@ -167,7 +167,7 @@ export function AppLayout() {
         open={shortcutsOpen}
         onClose={() => setShortcutsOpen(false)}
         title={t('common.menu') === 'Menu' ? 'Keyboard shortcuts' : 'Atalhos de teclado'}
-        description={t('common.menu') === 'Menu' ? 'Navigate and act faster with the keyboard.' : 'Navegue e execute ações mais rápido pelo teclado.'}
+        description={t('common.menu') === 'Menu' ? 'Navigate and act faster with the keyboard.' : 't('settings.subtitle')'}
       >
         <div className="space-y-2">
           {SHORTCUTS.map((shortcut) => (

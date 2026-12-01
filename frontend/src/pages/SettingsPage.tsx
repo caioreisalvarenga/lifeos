@@ -55,9 +55,9 @@ const SECTION_DEFS: { id: SectionId; labelKey: string; icon: LucideIcon }[] = [
 ];
 
 const TIMEZONES = [
-  { value: 'America/Sao_Paulo', label: 'Brasília · GMT-3' },
+  { value: 'America/Sao_Paulo', label: 'Brasilia - GMT-3' },
   { value: 'America/Manaus', label: 'Manaus · GMT-4' },
-  { value: 'America/Belem', label: 'Belém · GMT-3' },
+  { value: 'America/Belem', label: 'Belem - GMT-3' },
   { value: 'America/Fortaleza', label: 'Fortaleza · GMT-3' },
   { value: 'America/Recife', label: 'Recife · GMT-3' },
   { value: 'America/Rio_Branco', label: 'Rio Branco · GMT-5' },
@@ -295,7 +295,7 @@ export function SettingsPage() {
       URL.revokeObjectURL(url);
       setSectionFeedback('data', {
         type: 'success',
-        text: 'Exportação gerada. O download deve começar em instantes.',
+        text: t('settings.exportSuccess'),
       });
     } catch (error) {
       setSectionFeedback('data', {
@@ -317,7 +317,7 @@ export function SettingsPage() {
       try {
         parsed = JSON.parse(text);
       } catch {
-        throw new Error('O arquivo selecionado não é um JSON válido.');
+        throw new Error(t('settings.importInvalidJson'));
       }
 
       const payload =
@@ -337,11 +337,11 @@ export function SettingsPage() {
         useFslStore.getState().fetchItems({ force: true }),
       ]);
 
-      const skippedGoals = result.skipped?.goals ? ` (${result.skipped.goals} meta(s) ignorada(s) por falta de página)` : '';
+      const skippedGoals = result.skipped?.goals ? ` (${result.skipped.goals})` : '';
       const fslCount = result.imported.fslItems ?? 0;
       setSectionFeedback('data', {
         type: 'success',
-        text: `Importação concluída: ${result.imported.pages} página(s), ${result.imported.goals} meta(s), ${result.imported.notes} anotação(ões), ${fslCount} item(ns) FSL.${skippedGoals}`,
+        text: `Import: ${result.imported.pages}p ${result.imported.goals}g ${result.imported.notes}n `{fslCount} item(ns) FSL.${skippedGoals}`,
       });
     } catch (error) {
       setSectionFeedback('data', {
@@ -367,7 +367,7 @@ export function SettingsPage() {
       setResetModalOpen(false);
       setSectionFeedback('data', {
         type: 'success',
-        text: 'Espaço de trabalho limpo. Pages, metas, anotações e FSL foram removidos.',
+        text: t('settings.resetSuccess'),
       });
     } catch (error) {
       setSectionFeedback('data', {
@@ -381,7 +381,7 @@ export function SettingsPage() {
 
   async function handleDeleteAccount() {
     if (!deletePassword) {
-      setSectionFeedback('account', { type: 'error', text: 'Informe sua senha para continuar.' });
+      setSectionFeedback('account', { type: 'error', text: 'Informe sua senha para ' });
       return;
     }
 
@@ -445,16 +445,16 @@ export function SettingsPage() {
       <header>
         <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-faint">
           <SlidersHorizontal className="h-3.5 w-3.5" />
-          Seu espaço, do seu jeito
+          t('settings.yourSpace')
         </div>
         <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em]">Settings</h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
-          Gerencie seu perfil, segurança, aparência e preferências do seu espaço de trabalho em um só lugar.
+          t('settings.subtitle')
         </p>
       </header>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)]">
-        <nav aria-label="Seções de configuração" className="lg:sticky lg:top-6 lg:self-start">
+        <nav aria-label="{t('settings.sections')}" className="lg:sticky lg:top-6 lg:self-start">
           <ul className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
             {sections.map((item) => {
               const Icon = item.icon;
@@ -490,7 +490,7 @@ export function SettingsPage() {
             <SectionCard
               icon={UserRound}
               title={t('settings.profile')}
-              description="Como você aparece dentro do LifeOS."
+              description={t('settings.profileDesc')}
             >
               <form onSubmit={handleProfileSubmit} className="space-y-5">
                 <div className="flex items-center gap-4">
@@ -546,7 +546,7 @@ export function SettingsPage() {
                     value={profileBio}
                     onChange={(event) => setProfileBio(event.target.value)}
                     maxLength={280}
-                    placeholder="Uma frase curta sobre você ou seu foco atual."
+                    placeholder={t('settings.bioPlaceholder')}
                   />
                   <p className="mt-1 text-right text-[10px] tabular-nums text-faint">
                     {profileBio.length}/280
@@ -631,8 +631,8 @@ export function SettingsPage() {
 
               <SectionCard
                 icon={ShieldCheck}
-                title="Sessão atual"
-                description="Informações sobre o acesso ativo neste dispositivo."
+                title={t('settings.currentSession')}
+                description={t('settings.currentSessionDesc')}
               >
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
@@ -656,7 +656,7 @@ export function SettingsPage() {
               <SectionCard
                 icon={Trash2}
                 title="Zona de perigo"
-                description="Ações permanentes que não podem ser desfeitas."
+                description={t('settings.dangerZoneDesc')}
                 tone="danger"
               >
                 <div className="flex flex-wrap items-center justify-between gap-4">
@@ -684,8 +684,8 @@ export function SettingsPage() {
           {section === 'appearance' ? (
             <SectionCard
               icon={Palette}
-              title="Aparência"
-              description="Escolha o tema que deixa o LifeOS mais confortável para você."
+              title="{t('settings.appearance')}"
+              description={t('settings.appearanceDesc')}
             >
               <div className="grid gap-3 sm:grid-cols-2">
                 {(
@@ -693,7 +693,7 @@ export function SettingsPage() {
                     {
                       value: 'light',
                       label: 'Claro',
-                      description: 'Superfícies claras e contraste suave.',
+                      description: t('settings.themeLightDesc'),
                       icon: Sun,
                     },
                     {
@@ -773,7 +773,7 @@ export function SettingsPage() {
               </div>
 
               <p className="mt-4 text-[11px] leading-relaxed text-faint">
-                A preferência de tema é salva neste navegador e aplicada imediatamente.
+                {t('settings.themeSavedLocally')}
               </p>
             </SectionCard>
           ) : null}
@@ -783,13 +783,13 @@ export function SettingsPage() {
               <SectionCard
                 icon={Download}
                 title="Exportar seus dados"
-                description="Baixe uma cópia de todas as suas páginas, metas, anotações e FSL em JSON."
+                description={t('settings.exportDataDesc')}
               >
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="text-xs leading-relaxed text-faint">
                     <p className="font-medium text-muted">Backup completo</p>
                     <p className="mt-0.5">
-                      O arquivo inclui dados da conta, páginas, metas, anotações e FSL.
+                      {t('settings.fullBackupDesc')}
                     </p>
                   </div>
                   <Button variant="secondary" onClick={handleExport} loading={exporting}>
@@ -812,7 +812,7 @@ export function SettingsPage() {
                     <div className="text-xs leading-relaxed text-faint">
                       <p className="font-medium text-muted">Backup JSON</p>
                       <p className="mt-0.5">
-                        Importa páginas, metas, anotações e FSL de um arquivo <code className="rounded bg-black/5 px-1 py-0.5 dark:bg-white/10">.json</code> exportado aqui.
+                        {t('settings.importBackupFileDesc')}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -820,7 +820,7 @@ export function SettingsPage() {
                         value={importMode}
                         onChange={(e) => setImportMode(e.target.value as 'merge' | 'replace')}
                         className="field h-9 w-auto py-0 text-xs"
-                        aria-label="Modo de importação"
+                        aria-label={t('settings.importMode')}
                         disabled={importingBackup}
                       >
                         <option value="merge">Mesclar</option>
@@ -838,8 +838,8 @@ export function SettingsPage() {
                   </div>
                   <p className="text-[11px] leading-relaxed text-faint">
                     {importMode === 'replace'
-                      ? 'Substituir tudo remove páginas, metas, anotações e FSL atuais antes de importar.'
-                      : 'Mesclar mantém seus dados atuais e adiciona o conteúdo do backup.'}
+                      ? 't('settings.importReplaceHint')'
+                      : t('settings.importMergeHint')}
                   </p>
                   <input
                     ref={importBackupRef}
@@ -860,20 +860,20 @@ export function SettingsPage() {
               <SectionCard
                 icon={Database}
                 title="Armazenamento e privacidade"
-                description="Como seus dados são tratados dentro do LifeOS."
+                description={t('settings.storagePrivacyDesc')}
               >
                 <ul className="space-y-3 text-xs leading-relaxed text-muted">
                   <li className="flex gap-2.5">
                     <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                    Seus dados ficam vinculados apenas à sua conta e não são compartilhados.
+                    {t('settings.privacyPoint1')}
                   </li>
                   <li className="flex gap-2.5">
                     <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                    Pages, metas e anotações são armazenadas no banco do seu espaço de trabalho.
+                    {t('settings.privacyPoint2')}
                   </li>
                   <li className="flex gap-2.5">
                     <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                    Você pode exportar, importar ou remover seus dados a qualquer momento.
+                    {t('settings.privacyPoint3')}
                   </li>
                 </ul>
               </SectionCard>
@@ -881,13 +881,13 @@ export function SettingsPage() {
               <SectionCard
                 icon={RotateCcw}
                 title="Repor espa�o de trabalho"
-                description="Remove todas as páginas, metas, anotações e FSL, mantendo sua conta."
+                description={t('settings.resetWorkspaceDesc')}
                 tone="danger"
               >
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <p className="max-w-md text-xs leading-relaxed text-faint">
-                    Útil para começar do zero. Seu perfil, senha e preferências permanecem
-                    intactos. Esta ação não pode ser desfeita.
+                    {t('settings.resetWorkspaceHint')}
+                    
                   </p>
                   <Button variant="danger" onClick={() => setResetModalOpen(true)}>
                     <RotateCcw className="h-4 w-4" />
@@ -914,7 +914,7 @@ export function SettingsPage() {
                   </span>
                   <div>
                     <p className="text-sm font-semibold text-ink">LifeOS</p>
-                    <p className="text-[11px] text-faint">Versão 1.0.0</p>
+                    <p className="text-[11px] text-faint">v1.0.0</p>
                   </div>
                 </div>
 
@@ -971,7 +971,7 @@ export function SettingsPage() {
               <SectionCard
                 icon={ShieldCheck}
                 title="Atalhos de suporte"
-                description="Recursos rápidos para cuidar da sua conta."
+                description={t('settings.supportShortcutsDesc')}
               >
                 <div className="flex flex-wrap gap-2">
                   <Button variant="secondary" onClick={() => setSection('data')}>
@@ -984,7 +984,7 @@ export function SettingsPage() {
                   </Button>
                   <Button variant="ghost" onClick={() => setSection('appearance')}>
                     <Palette className="h-4 w-4" />
-                    Aparência
+                    {t('settings.appearance')}
                   </Button>
                 </div>
               </SectionCard>
@@ -997,7 +997,7 @@ export function SettingsPage() {
         open={resetModalOpen}
         onClose={() => (resetting ? undefined : setResetModalOpen(false))}
         title="Limpar espa�o de trabalho?"
-        description="Todas as páginas, metas, anotações e FSL serão removidos permanentemente."
+        description={t('settings.resetWorkspaceModalDesc')}
         footer={
           <>
             <Button
@@ -1017,8 +1017,8 @@ export function SettingsPage() {
         <div className="flex items-start gap-2.5 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-xs leading-relaxed text-red-600 dark:text-red-400">
           <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
           <p>
-            Seu perfil, senha e preferências serão mantidos. Considere exportar seus dados antes de
-            continuar.
+            {t('settings.resetWorkspaceWarning')}
+            
           </p>
         </div>
       </Modal>
@@ -1027,7 +1027,7 @@ export function SettingsPage() {
         open={deleteModalOpen}
         onClose={() => (deletingAccount ? undefined : setDeleteModalOpen(false))}
         title="Delete account"
-        description="Esta ação é permanente e não pode ser desfeita."
+        description={t('settings.deleteAccountModalDesc')}
         footer={
           <>
             <Button
@@ -1048,8 +1048,8 @@ export function SettingsPage() {
           <div className="flex items-start gap-2.5 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-xs leading-relaxed text-red-600 dark:text-red-400">
             <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
             <p>
-              Todas as suas páginas, metas, anotações e FSL serão apagados junto com a conta. Não há como
-              recuperar depois.
+              {t('settings.deleteAccountWarning')}
+              
             </p>
           </div>
 

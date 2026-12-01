@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
+import { useI18n } from '../i18n';
   ArrowLeft,
   CalendarDays,
   CircleAlert,
@@ -42,6 +43,7 @@ function summarizeBoard(board: BoardDetail) {
 }
 
 export function TrelloBoardPage() {
+  const { t } = useI18n();
   const { boardId } = useParams<{ boardId: string }>();
   const navigate = useNavigate();
   const upsertBoard = useBoardsStore((state) => state.upsertBoard);
@@ -301,7 +303,7 @@ export function TrelloBoardPage() {
       });
       await refreshBoard();
     } catch (moveError) {
-      setActionError(getErrorMessage(moveError, 'Não foi possível mover o cartão.'));
+      setActionError(getErrorMessage(moveError, 't('trelloBoard.saveCardError')'));
     }
   }
 
@@ -340,9 +342,9 @@ export function TrelloBoardPage() {
     return (
       <div className="mx-auto max-w-3xl px-5 py-12 sm:px-8">
         <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-5 text-sm text-red-600 dark:text-red-400">
-          <p>{error || 'Quadro não encontrado.'}</p>
+          <p>{error || '{t('notFound.boardTitle')}.'}</p>
           <div className="mt-3 flex gap-3">
-            <button type="button" onClick={() => void loadBoard()} className="font-medium underline">Try again</button>
+            <button type="button" onClick={() => void loadBoard()} className="font-medium underline">{t('common.tryAgain')}</button>
             <Link to="/trello" className="font-medium underline">Voltar</Link>
           </div>
         </div>
@@ -382,8 +384,8 @@ export function TrelloBoardPage() {
                     }}
                   />
                   <div className="flex gap-2">
-                    <Button size="sm" onClick={() => void handleSaveBoard({ title: titleDraft })} loading={savingBoard}>Save</Button>
-                    <Button size="sm" variant="ghost" onClick={() => { setTitleDraft(board.title); setEditingTitle(false); }}>Cancel</Button>
+                    <Button size="sm" onClick={() => void handleSaveBoard({ title: titleDraft })} loading={savingBoard}>{t('common.save')}</Button>
+                    <Button size="sm" variant="ghost" onClick={() => { setTitleDraft(board.title); setEditingTitle(false); }}>{t('common.cancel')}</Button>
                   </div>
                 </div>
               ) : (
@@ -391,7 +393,7 @@ export function TrelloBoardPage() {
                   type="button"
                   onClick={() => setEditingTitle(true)}
                   className="mt-2 flex max-w-full items-center gap-2 text-left text-3xl font-semibold tracking-[-0.04em] text-ink hover:text-accent"
-                  title="Editar título"
+                  title={t("common.edit")}
                 >
                   <span className={cn('h-3 w-3 shrink-0 rounded-full', color.dot)} />
                   <span className="truncate">{board.title}</span>
@@ -402,7 +404,7 @@ export function TrelloBoardPage() {
               <textarea
                 value={board.description}
                 onChange={(e) => setBoard({ ...board, description: e.target.value })}
-                placeholder="Adicione uma descrição para este quadro…"
+                placeholder={t("common.description")}
                 className="mt-3 min-h-[44px] w-full max-w-2xl resize-y rounded-lg border border-transparent bg-transparent px-0 py-1 text-sm text-muted outline-none transition-colors placeholder:text-faint hover:border-line hover:px-3 focus:border-line focus:bg-surface focus:px-3"
                 rows={2}
               />
@@ -413,7 +415,7 @@ export function TrelloBoardPage() {
                   onClick={() => void handleSaveBoard({ description: board.description })}
                   loading={savingBoard}
                 >
-                  Save descrição
+                  {t('common.save')}
                 </Button>
                 <div className="flex items-center gap-1.5">
                   {BOARD_COLORS.map((item) => {
@@ -450,7 +452,7 @@ export function TrelloBoardPage() {
             <div className="mt-4 flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-xs text-red-600 dark:text-red-400">
               <CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <p className="flex-1">{actionError}</p>
-              <button type="button" onClick={() => setActionError(null)} className="text-[11px] font-medium underline">fechar</button>
+              <button type="button" onClick={() => setActionError(null)} className="text-[11px] font-medium underline">{t('common.close')}</button>
             </div>
           ) : null}
         </div>
@@ -478,7 +480,7 @@ export function TrelloBoardPage() {
                     if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
                   }}
                   className="min-w-0 flex-1 bg-transparent text-sm font-semibold text-ink outline-none"
-                  aria-label={`Título da lista ${list.title}`}
+                  aria-label={`{t('common.title')} da lista ${list.title}`}
                 />
                 <span className="rounded bg-black/5 px-1.5 py-0.5 text-[10px] tabular-nums text-faint dark:bg-white/10">
                   {list.cards.length}
@@ -529,7 +531,7 @@ export function TrelloBoardPage() {
                       autoFocus
                       value={newCardTitle}
                       onChange={(e) => setNewCardTitle(e.target.value)}
-                      placeholder="Título do cartão…"
+                  placeholder={t("trelloBoard.newCardPlaceholder")}
                       className="field min-h-[72px] resize-y text-sm"
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && !e.shiftKey) {
@@ -553,7 +555,7 @@ export function TrelloBoardPage() {
                     className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-muted transition-colors hover:bg-line/30 hover:text-ink"
                   >
                     <Plus className="h-4 w-4" />
-                    Adicionar cartão
+                    {t('editor.addCard')}
                   </button>
                 )}
               </div>
@@ -567,7 +569,7 @@ export function TrelloBoardPage() {
                   autoFocus
                   value={newListTitle}
                   onChange={(e) => setNewListTitle(e.target.value)}
-                  placeholder="Título da lista…"
+                  placeholder="{t('common.title')} da lista…"
                   className="field h-9 text-sm"
                   maxLength={120}
                   onKeyDown={(e) => {
@@ -577,7 +579,7 @@ export function TrelloBoardPage() {
                 />
                 <div className="mt-2 flex items-center gap-2">
                   <Button size="sm" onClick={() => void handleCreateList()} loading={creatingList}>Adicionar lista</Button>
-                  <Button size="sm" variant="ghost" onClick={() => { setAddingList(false); setNewListTitle(''); }}>Cancel</Button>
+                  <Button size="sm" variant="ghost" onClick={() => { setAddingList(false); setNewListTitle(''); }}>{t('common.cancel')}</Button>
                 </div>
               </div>
             ) : (
@@ -598,7 +600,7 @@ export function TrelloBoardPage() {
             <EmptyState
               icon={Kanban}
               title="Quadro vazio"
-              description="Adicione uma lista para começar a organizar seus cartões."
+              description={t('trello.emptyDesc')}
               action={<Button size="sm" onClick={() => setAddingList(true)}><Plus className="h-3.5 w-3.5" />Adicionar lista</Button>}
               className="py-14"
             />
@@ -609,23 +611,23 @@ export function TrelloBoardPage() {
       <Modal
         open={!!editingCard && !!cardDraft}
         onClose={() => { if (!savingCard) { setEditingCard(null); setCardDraft(null); } }}
-        title="Editar cartão"
-        description="Atualize detalhes, prazo ou mova o cartão para outra lista."
+        title={t("common.edit")}
+        description={t('common.description')}
         footer={
           <>
             <Button variant="danger" onClick={() => editingCard && setPendingDeleteCard(editingCard)} disabled={savingCard}>
               Excluir
             </Button>
             <div className="flex-1" />
-            <Button variant="ghost" onClick={() => { setEditingCard(null); setCardDraft(null); }} disabled={savingCard}>Cancel</Button>
-            <Button onClick={() => void handleSaveCard()} loading={savingCard}>Save</Button>
+            <Button variant="ghost" onClick={() => { setEditingCard(null); setCardDraft(null); }} disabled={savingCard}>{t('common.cancel')}</Button>
+            <Button onClick={() => void handleSaveCard()} loading={savingCard}>{t('common.save')}</Button>
           </>
         }
       >
         {cardDraft ? (
           <div className="space-y-4">
             <label className="block">
-              <span className="mb-1.5 block text-xs font-medium text-muted">Título</span>
+              <span className="mb-1.5 block text-xs font-medium text-muted">{t('common.title')}</span>
               <input
                 value={cardDraft.title}
                 onChange={(e) => setCardDraft({ ...cardDraft, title: e.target.value })}
@@ -634,13 +636,13 @@ export function TrelloBoardPage() {
               />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-xs font-medium text-muted">Descrição</span>
+              <span className="mb-1.5 block text-xs font-medium text-muted">{t('common.description')}</span>
               <textarea
                 value={cardDraft.description}
                 onChange={(e) => setCardDraft({ ...cardDraft, description: e.target.value })}
                 className="field min-h-[120px] resize-y"
                 maxLength={4000}
-                placeholder="Detalhes do cartão…"
+                placeholder={t("common.description")}
               />
             </label>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -672,8 +674,8 @@ export function TrelloBoardPage() {
 
       <ConfirmDialog
         open={pendingDeleteBoard}
-        title="Delete board"
-        description={`Excluir “${board.title}”? Todas as listas e cartões serão removidos.`}
+        title={t("common.delete")}
+        description={t('trello.deleteDesc', { title: board.title })}
         confirmLabel="Delete board"
         danger
         loading={deleting}
@@ -684,7 +686,7 @@ export function TrelloBoardPage() {
       <ConfirmDialog
         open={!!pendingDeleteList}
         title="Excluir lista"
-        description={pendingDeleteList ? `Excluir “${pendingDeleteList.title}”? Todos os cartões desta lista serão removidos.` : 'Excluir esta lista?'}
+        description={pendingDeleteList ? `${t('trelloBoard.deleteList')}: ${pendingDeleteList.title}` : t('trelloBoard.deleteList')}
         confirmLabel="Excluir lista"
         danger
         loading={deleting}
@@ -694,9 +696,9 @@ export function TrelloBoardPage() {
 
       <ConfirmDialog
         open={!!pendingDeleteCard}
-        title="Excluir cartão"
-        description={pendingDeleteCard ? `Excluir “${pendingDeleteCard.title}”?` : 'Excluir este cartão?'}
-        confirmLabel="Excluir cartão"
+        title={t("trelloBoard.deleteCard")}
+        description={pendingDeleteCard ? `${t('trelloBoard.deleteCard')}: ${pendingDeleteCard.title}` : t('trelloBoard.deleteCard')}
+        confirmLabel={t("common.delete")}
         danger
         loading={deleting}
         onConfirm={handleDeleteCard}

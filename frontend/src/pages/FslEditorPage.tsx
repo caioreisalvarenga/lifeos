@@ -12,6 +12,7 @@ import { Button } from '../components/Button';
 import { SaveIndicator, type SaveState } from '../components/SaveIndicator';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { toast } from '../store/toast';
+import { useI18n } from '../i18n';
 
 const TYPE_OPTIONS: { value: FslType; label: string }[] = [
   { value: 'FILM', label: 'Film' },
@@ -26,6 +27,7 @@ const STATUS_OPTIONS: { value: FslStatus; label: string }[] = [
 ];
 
 export function FslEditorPage() {
+  const { t } = useI18n();
   const { itemId } = useParams<{ itemId: string }>();
   const navigate = useNavigate();
 
@@ -140,7 +142,7 @@ export function FslEditorPage() {
       if (timerRef.current) { window.clearTimeout(timerRef.current); timerRef.current = null; }
       await fslService.remove(itemId);
       removeItem(itemId);
-      toast.success('Item excluído.');
+      toast.success('t('fsl.deleteTitle')');
       navigate('/fsl', { replace: true });
     } catch (err) {
       const msg = getErrorMessage(err, 'Could not delete the item.');
@@ -158,9 +160,9 @@ export function FslEditorPage() {
     return (
       <div className="flex min-h-[70dvh] flex-col items-center justify-center px-6 text-center">
         <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-red-500/20 bg-red-500/10 text-red-500"><CircleAlert className="h-5 w-5" /></div>
-        <h1 className="mt-5 text-xl font-semibold">Não foi possível abrir o item</h1>
+        <h1 className="mt-5 text-xl font-semibold">{t('notFound.openError')}</h1>
         <p className="mt-2 text-sm text-muted">{loadError}</p>
-        <Button className="mt-6" onClick={() => itemId && void loadItem(itemId)}>Try again</Button>
+        <Button className="mt-6" onClick={() => itemId && void loadItem(itemId)}>{t('common.tryAgain')}</Button>
       </div>
     );
   }
@@ -168,7 +170,7 @@ export function FslEditorPage() {
     return (
       <div className="flex min-h-[70dvh] flex-col items-center justify-center px-6 text-center">
         <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-line bg-surface text-muted"><Cloud className="h-5 w-5" /></div>
-        <h1 className="mt-5 text-xl font-semibold">Item não encontrado</h1>
+        <h1 className="mt-5 text-xl font-semibold">{t('notFound.itemTitle')}</h1>
         <Link to="/fsl" className="mt-6"><Button>Voltar para FSL</Button></Link>
       </div>
     );
@@ -221,12 +223,12 @@ export function FslEditorPage() {
             onChange={(e) => { setTitle(e.target.value); if (e.target.value.trim()) scheduleSave({ title: e.target.value }); }}
             onBlur={handleTitleBlur}
             placeholder="New item"
-            aria-label="Título"
+            aria-label="{t('common.title')}"
             maxLength={200}
             className="w-full bg-transparent text-[1.8rem] font-semibold leading-tight tracking-[-0.04em] text-ink placeholder:text-faint focus:outline-none sm:text-[2.3rem]"
           />
           <p className="mt-1.5 text-[11px] text-faint">Criado em {formatDate(item.createdAt)} · editado {timeAgo(item.updatedAt)}</p>
-          <p className="mt-2 text-[11px] text-faint">A capa é buscada automaticamente na internet pelo título e tipo.</p>
+          <p className="mt-2 text-[11px] text-faint"></p>
         </div>
       </div>
 
@@ -255,7 +257,7 @@ export function FslEditorPage() {
                 }} />
             </div>
             <div>
-              <label htmlFor="fsl-link" className="field-label">Vínculo</label>
+              <label htmlFor="fsl-link" className="field-label">{t('fslEditor.linkedGoal')}</label>
               <select
                 id="fsl-link"
                 className="field"
@@ -287,7 +289,7 @@ export function FslEditorPage() {
             value={review}
             onChange={(e) => { setReview(e.target.value); scheduleSave({ review: e.target.value }); }}
             className="field min-h-[220px] resize-y"
-            placeholder="O que achou, por que quer ver/ler, próximos passos..."
+            placeholder="t('fslEditor.reviewPlaceholder')"
             maxLength={20000}
           />
         </section>
@@ -295,7 +297,7 @@ export function FslEditorPage() {
 
       <ConfirmDialog
         open={confirmDelete}
-        title="Delete item"
+        title={t("common.delete")}
         description={`Excluir “${item.title}”?`}
         confirmLabel="Delete item"
         danger

@@ -8,6 +8,7 @@ import { getErrorMessage, STATUS_OPTIONS, toDateInputValue } from '../lib/utils'
 import { Button } from './Button';
 import { Modal } from './Modal';
 import {
+import { useI18n } from '../i18n';
   parseGoalsCsv,
   parseSingleGoalFromText,
   readImportFile,
@@ -49,6 +50,7 @@ export function GoalModal({
   defaultPageId,
   lockPage = false,
 }: GoalModalProps) {
+  const { t } = useI18n();
   const pages = usePagesStore((state) => state.pages);
   const fetchPages = usePagesStore((state) => state.fetchPages);
 
@@ -118,7 +120,7 @@ export function GoalModal({
       const { kind, text } = await readImportFile(file);
       const imported = kind === 'pdf' ? parseSingleGoalFromText(text, file.name) : (parseGoalsCsv(text)[0] ?? null);
       if (!imported) {
-        setError('Nenhuma meta válida encontrada no arquivo.');
+        setError('t('goals.noResultsTitle')');
         return;
       }
 
@@ -147,12 +149,12 @@ export function GoalModal({
     setError(null);
 
     if (!form.title.trim()) {
-      setError('Dê um título para a sua meta.');
+      setError('t('goalEditor.titlePlaceholder')');
       return;
     }
 
     if (!form.pageId) {
-      setError('Crie uma página e selecione onde a meta será guardada.');
+      setError('t('sidebar.createPageBeforeGoals')');
       return;
     }
 
@@ -191,7 +193,7 @@ export function GoalModal({
       description={
         goal
           ? 'Atualize status, prazo e progresso.'
-          : 'Transforme uma intenção em algo mensurável e conecte à sua página.'
+          : 't('goals.subtitle')'
       }
       size="lg"
       footer={
@@ -200,7 +202,7 @@ export function GoalModal({
             Cancel
           </Button>
           <Button type="submit" form="goal-form" loading={saving} disabled={noPages}>
-            {goal ? 'Save alterações' : 'Criar meta'}
+            {goal ? 't('common.save')' : 'Criar meta'}
           </Button>
         </>
       }
@@ -248,7 +250,7 @@ export function GoalModal({
         </div>
         <div>
           <label htmlFor="goal-title" className="field-label">
-            Título da meta
+            {t('common.title')} da meta
           </label>
           <input
             id="goal-title"
@@ -263,14 +265,14 @@ export function GoalModal({
 
         <div>
           <label htmlFor="goal-description" className="field-label">
-            Descrição <span className="font-normal text-faint">(opcional)</span>
+            {t('common.description')} <span className="font-normal text-faint">(opcional)</span>
           </label>
           <textarea
             id="goal-description"
             value={form.description}
             onChange={(event) => patch({ description: event.target.value })}
             className="field min-h-[76px] resize-y"
-            placeholder="Como você vai medir o sucesso? Qual o próximo passo?"
+            placeholder="t('goalEditor.descriptionPlaceholder')"
             maxLength={2000}
           />
         </div>
@@ -278,7 +280,7 @@ export function GoalModal({
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="goal-page" className="field-label">
-              Página
+                    {t('goalEditor.page')}
             </label>
             <select
               id="goal-page"
@@ -287,7 +289,7 @@ export function GoalModal({
               className="field appearance-none"
               disabled={lockPage || noPages}
             >
-              {noPages ? <option value="">Nenhuma página criada</option> : null}
+              {noPages ? <option value="">{t('pages.emptyTitle')}</option> : null}
               {pages.map((page) => (
                 <option key={page.id} value={page.id}>
                   {page.icon} {page.title}
@@ -296,7 +298,7 @@ export function GoalModal({
             </select>
             {noPages ? (
               <p className="mt-1.5 text-[11px] text-amber-600 dark:text-amber-400">
-                Crie uma página antes de adicionar metas.
+                {t('sidebar.createPageBeforeGoals')}
               </p>
             ) : null}
           </div>
