@@ -34,8 +34,8 @@ export function useFslController() {
 
   const handleCreate = useCallback(async () => {
     setCreating(true); setActionError(null);
-    try { const item = await createItem({ title: 'Novo item', type: 'FILM', status: 'PLANNED' }); toast.success('Item criado.'); navigate(`/fsl/${item.id}`); }
-    catch (e) { const msg = getErrorMessage(e, 'Não foi possível criar o item.'); setActionError(msg); toast.error(msg); }
+    try { const item = await createItem({ title: 'New item', type: 'FILM', status: 'PLANNED' }); toast.success('Item criado.'); navigate(`/fsl/${item.id}`); }
+    catch (e) { const msg = getErrorMessage(e, 'Could not create the item.'); setActionError(msg); toast.error(msg); }
     finally { setCreating(false); }
   }, [createItem, navigate]);
 
@@ -45,7 +45,7 @@ export function useFslController() {
     if (!pendingDelete) return;
     setDeleting(true); setActionError(null);
     try { await deleteItem(pendingDelete.id); setPendingDelete(null); toast.success('Item excluído.'); }
-    catch (e) { const msg = getErrorMessage(e, 'Não foi possível excluir o item.'); setActionError(msg); toast.error(msg); }
+    catch (e) { const msg = getErrorMessage(e, 'Could not delete the item.'); setActionError(msg); toast.error(msg); }
     finally { setDeleting(false); }
   }, [deleteItem, pendingDelete]);
 

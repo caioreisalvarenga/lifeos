@@ -24,14 +24,14 @@ export function formatPlainText(value: string): string {
 
 export function formatNoteFields(input: { title: string; content: string }) {
   return {
-    title: formatTitle(input.title || 'Nova anotação'),
+    title: formatTitle(input.title || 'New note'),
     content: formatPlainText(input.content),
   };
 }
 
 export function formatGoalFields(input: { title: string; description: string }) {
   return {
-    title: formatTitle(input.title || 'Nova meta'),
+    title: formatTitle(input.title || 'New goal'),
     description: formatPlainText(input.description),
   };
 }

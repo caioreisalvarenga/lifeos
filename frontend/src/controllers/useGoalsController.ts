@@ -28,7 +28,7 @@ export function useGoalsController() {
   const loadGoals = useCallback(async () => {
     setLoading(true); setError(null);
     try { const data = await goalsService.list(); setGoals(data); void syncGoalsStore({ force: true }); }
-    catch (e) { setError(getErrorMessage(e, 'Não foi possível carregar as metas.')); }
+    catch (e) { setError(getErrorMessage(e, 'Could not load goals.')); }
     finally { setLoading(false); }
   }, [syncGoalsStore]);
 
@@ -45,8 +45,8 @@ export function useGoalsController() {
     if (availablePages.length === 0) { try { availablePages = await pagesService.list(); } catch { /* ignore */ } }
     if (availablePages.length === 0) { setActionError('Crie uma página antes de adicionar metas.'); return; }
     setCreating(true); setActionError(null);
-    try { const created = await goalsService.create({ title: 'Nova meta', pageId: availablePages[0].id }); useGoalsStore.getState().upsertGoal(created); toast.success('Meta criada.'); navigate(`/goals/${created.id}`); }
-    catch (e) { const msg = getErrorMessage(e, 'Não foi possível criar a meta.'); setActionError(msg); toast.error(msg); }
+    try { const created = await goalsService.create({ title: 'New goal', pageId: availablePages[0].id }); useGoalsStore.getState().upsertGoal(created); toast.success('Meta criada.'); navigate(`/goals/${created.id}`); }
+    catch (e) { const msg = getErrorMessage(e, 'Could not create the goal.'); setActionError(msg); toast.error(msg); }
     finally { setCreating(false); }
   }, [navigate, pages]);
 
@@ -57,14 +57,14 @@ export function useGoalsController() {
     if (!pendingDelete) return;
     setDeleting(true); setActionError(null);
     try { await goalsService.remove(pendingDelete.id); useGoalsStore.getState().removeGoal(pendingDelete.id); setPendingDelete(null); await loadGoals(); toast.success('Meta excluída.'); }
-    catch (e) { const msg = getErrorMessage(e, 'Não foi possível excluir a meta.'); setActionError(msg); toast.error(msg); }
+    catch (e) { const msg = getErrorMessage(e, 'Could not delete the goal.'); setActionError(msg); toast.error(msg); }
     finally { setDeleting(false); }
   }, [deleting, loadGoals, pendingDelete]);
 
   const handleComplete = useCallback(async (goal: Goal) => {
     setActionError(null);
     try { const updated = await goalsService.update(goal.id, { status: 'DONE', progress: 100 }); useGoalsStore.getState().upsertGoal(updated); await loadGoals(); toast.success('Meta concluída.'); }
-    catch (e) { const msg = getErrorMessage(e, 'Não foi possível concluir a meta.'); setActionError(msg); toast.error(msg); }
+    catch (e) { const msg = getErrorMessage(e, 'Could not complete the goal.'); setActionError(msg); toast.error(msg); }
   }, [loadGoals]);
 
   const handleImport = useCallback(async (file: File) => {
@@ -87,7 +87,7 @@ export function useGoalsController() {
       if (importedCount > 0) { const msg = `${importedCount} ${importedCount === 1 ? 'meta importada' : 'metas importadas'} com sucesso${failedCount ? ` (${failedCount} falha${failedCount === 1 ? '' : 's'})` : ''}.`; setActionSuccess(msg); toast.success(msg); }
       if (failedCount > 0 && importedCount === 0) { const msg = 'Não foi possível importar as metas do arquivo.'; setActionError(msg); toast.error(msg); }
       else if (failedCount > 0) { const msg = `${failedCount} ${failedCount === 1 ? 'meta não pôde ser importada' : 'metas não puderam ser importadas'}.`; setActionError(msg); toast.error(msg); }
-    } catch (e) { const msg = getErrorMessage(e, 'Não foi possível importar o arquivo.'); setActionError(msg); toast.error(msg); }
+    } catch (e) { const msg = getErrorMessage(e, 'Could not import the file.'); setActionError(msg); toast.error(msg); }
   }, [loadGoals, pages]);
 
   return { goals, loading, error, filtered, search, setSearch, creating, actionError, actionSuccess, pendingDelete, deleting, setActionError, setActionSuccess, loadGoals, handleCreate, requestDelete, confirmDelete, closeDelete, handleComplete, handleImport, exportCsv: () => exportGoalsCsv(goals), exportPdf: () => exportGoalsPdf(goals) };

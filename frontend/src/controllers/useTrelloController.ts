@@ -29,8 +29,8 @@ export function useTrelloController() {
 
   const handleCreate = useCallback(async () => {
     setCreating(true); setActionError(null);
-    try { const board = await createBoard({ title: 'Novo quadro', color: 'indigo' }); navigate(`/trello/${board.id}`); }
-    catch (e) { setActionError(getErrorMessage(e, 'Não foi possível criar o quadro.')); }
+    try { const board = await createBoard({ title: 'New board', color: 'indigo' }); navigate(`/trello/${board.id}`); }
+    catch (e) { setActionError(getErrorMessage(e, 'Could not create the board.')); }
     finally { setCreating(false); }
   }, [createBoard, navigate]);
 
@@ -40,7 +40,7 @@ export function useTrelloController() {
     if (!pendingDelete) return;
     setDeleting(true); setActionError(null);
     try { await deleteBoard(pendingDelete.id); setPendingDelete(null); }
-    catch (e) { setActionError(getErrorMessage(e, 'Não foi possível excluir o quadro.')); }
+    catch (e) { setActionError(getErrorMessage(e, 'Could not delete the board.')); }
     finally { setDeleting(false); }
   }, [deleteBoard, pendingDelete]);
 

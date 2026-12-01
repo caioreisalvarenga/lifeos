@@ -39,7 +39,7 @@ export const useNotesStore = create<NotesState>((set, get) => ({
     } catch (error) {
       set({
         loading: false,
-        error: error instanceof Error ? error.message : 'Não foi possível carregar as anotações.',
+        error: error instanceof Error ? error.message : 'Could not load notes.',
       });
     }
   },

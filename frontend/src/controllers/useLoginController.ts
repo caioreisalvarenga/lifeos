@@ -24,7 +24,7 @@ export function useLoginController() {
       else await login(email, password);
       navigate('/', { replace: true });
     } catch (e) {
-      setError(getErrorMessage(e, 'Não foi possível entrar. Tente novamente.'));
+      setError(getErrorMessage(e, 'Could not sign in. Please try again.'));
     }
   }
 

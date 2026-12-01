@@ -36,7 +36,7 @@ export function useNotesController() {
   const handleCreate = useCallback(async () => {
     setCreating(true); setActionError(null);
     try { const note = await createNote(); toast.success('Anotação criada.'); navigate(`/notes/${note.id}`); }
-    catch (e) { const msg = getErrorMessage(e, 'Não foi possível criar a anotação.'); setActionError(msg); toast.error(msg); }
+    catch (e) { const msg = getErrorMessage(e, 'Could not create the note.'); setActionError(msg); toast.error(msg); }
     finally { setCreating(false); }
   }, [createNote, navigate]);
 
@@ -47,7 +47,7 @@ export function useNotesController() {
     if (!pendingDelete) return;
     setDeleting(true); setActionError(null);
     try { await deleteNote(pendingDelete.id); setPendingDelete(null); toast.success('Anotação excluída.'); }
-    catch (e) { const msg = getErrorMessage(e, 'Não foi possível excluir a anotação.'); setActionError(msg); toast.error(msg); }
+    catch (e) { const msg = getErrorMessage(e, 'Could not delete the note.'); setActionError(msg); toast.error(msg); }
     finally { setDeleting(false); }
   }, [deleteNote, pendingDelete]);
 
@@ -70,7 +70,7 @@ export function useNotesController() {
       if (importedCount > 0) { const msg = `${importedCount} ${importedCount === 1 ? 'anotação importada' : 'anotações importadas'} com sucesso${failedCount ? ` (${failedCount} falha${failedCount === 1 ? '' : 's'})` : ''}.`; setActionSuccess(msg); toast.success(msg); }
       if (failedCount > 0 && importedCount === 0) { const msg = 'Não foi possível importar as anotações do arquivo.'; setActionError(msg); toast.error(msg); }
       else if (failedCount > 0) { const msg = `${failedCount} ${failedCount === 1 ? 'anotação não pôde ser importada' : 'anotações não puderam ser importadas'}.`; setActionError(msg); toast.error(msg); }
-    } catch (e) { const msg = getErrorMessage(e, 'Não foi possível importar o arquivo.'); setActionError(msg); toast.error(msg); }
+    } catch (e) { const msg = getErrorMessage(e, 'Could not import the file.'); setActionError(msg); toast.error(msg); }
   }, [createNote, fetchNotes, pages]);
 
   return { notes, loading, error, filtered, search, setSearch, creating, actionError, actionSuccess, pendingDelete, deleting, setActionError, setActionSuccess, fetchNotes, handleCreate, requestDelete, confirmDelete, closeDelete, handleImport, exportCsv: () => exportNotesCsv(notes), exportPdf: () => exportNotesPdf(notes) };

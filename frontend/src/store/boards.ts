@@ -36,7 +36,7 @@ export const useBoardsStore = create<BoardsState>((set, get) => ({
     } catch (error) {
       set({
         loading: false,
-        error: error instanceof Error ? error.message : 'Não foi possível carregar os quadros.',
+        error: error instanceof Error ? error.message : 'Could not load boards.',
       });
     }
   },

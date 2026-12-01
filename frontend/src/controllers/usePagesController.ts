@@ -38,7 +38,7 @@ export function usePagesController() {
       toast.success('Página criada.');
       navigate(`/pages/${page.id}`);
     } catch (e) {
-      const msg = getErrorMessage(e, 'Não foi possível criar a página.');
+      const msg = getErrorMessage(e, 'Could not create the page.');
       setActionError(msg); toast.error(msg);
     } finally { setCreating(false); }
   }, [createPage, navigate]);
@@ -53,7 +53,7 @@ export function usePagesController() {
       setPendingDelete(null);
       toast.success('Página excluída.');
     } catch (e) {
-      const msg = getErrorMessage(e, 'Não foi possível excluir a página.');
+      const msg = getErrorMessage(e, 'Could not delete the page.');
       setActionError(msg); toast.error(msg);
     } finally { setDeleting(false); }
   }, [deletePage, pendingDelete]);
@@ -78,7 +78,7 @@ export function usePagesController() {
       if (importedCount > 0) { const msg = `${importedCount} ${importedCount === 1 ? 'página importada' : 'páginas importadas'} com sucesso${failedCount ? ` (${failedCount} falha${failedCount === 1 ? '' : 's'})` : ''}.`; setActionSuccess(msg); toast.success(msg); }
       if (failedCount > 0 && importedCount === 0) { const msg = 'Não foi possível importar as páginas do arquivo.'; setActionError(msg); toast.error(msg); }
       else if (failedCount > 0) { const msg = `${failedCount} ${failedCount === 1 ? 'página não pôde ser importada' : 'páginas não puderam ser importadas'}.`; setActionError(msg); toast.error(msg); }
-    } catch (e) { const msg = getErrorMessage(e, 'Não foi possível importar o arquivo.'); setActionError(msg); toast.error(msg); }
+    } catch (e) { const msg = getErrorMessage(e, 'Could not import the file.'); setActionError(msg); toast.error(msg); }
   }, [fetchPages]);
 
   return {

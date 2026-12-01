@@ -36,7 +36,7 @@ export const useGoalsStore = create<GoalsState>((set, get) => ({
     } catch (error) {
       set({
         loading: false,
-        error: error instanceof Error ? error.message : 'Não foi possível carregar as metas.',
+        error: error instanceof Error ? error.message : 'Could not load goals.',
       });
     }
   },

@@ -36,14 +36,14 @@ export function useDashboardController() {
   const handleNewPage = useCallback(async () => {
     setCreatingPage(true); setActionError(null);
     try { const page = await createPage(); navigate(`/pages/${page.id}`); }
-    catch (e) { setActionError(getErrorMessage(e, 'Não foi possível criar a página.')); }
+    catch (e) { setActionError(getErrorMessage(e, 'Could not create the page.')); }
     finally { setCreatingPage(false); }
   }, [createPage, navigate]);
 
   const handleNewNote = useCallback(async () => {
     setCreatingNote(true); setActionError(null);
     try { const note = await createNote(); navigate(`/notes/${note.id}`); }
-    catch (e) { setActionError(getErrorMessage(e, 'Não foi possível criar a anotação.')); }
+    catch (e) { setActionError(getErrorMessage(e, 'Could not create the note.')); }
     finally { setCreatingNote(false); }
   }, [createNote, navigate]);
 

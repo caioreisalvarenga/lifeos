@@ -222,7 +222,7 @@ export function exportGoalsCsv(goals: Goal[]) {
 }
 
 export function exportGoalsPdf(goals: Goal[]) {
-  const { doc, margin } = createPdf('Metas - LifeOS', `Exportado em ${new Date().toLocaleDateString('pt-BR')} · ${goals.length} meta(s)`);
+  const { doc, margin } = createPdf('Goals - LifeOS', `Exportado em ${new Date().toLocaleDateString('pt-BR')} · ${goals.length} meta(s)`);
   autoTable(doc, {
     startY: 84,
     margin: { left: margin, right: margin },

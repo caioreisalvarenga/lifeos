@@ -35,7 +35,7 @@ export const useFslStore = create<FslState>((set, get) => ({
     } catch (error) {
       set({
         loading: false,
-        error: error instanceof Error ? error.message : 'Não foi possível carregar os itens.',
+        error: error instanceof Error ? error.message : 'Could not load items.',
       });
     }
   },

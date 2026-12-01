@@ -49,7 +49,7 @@ export const usePagesStore = create<PagesState>((set, get) => ({
     } catch (error) {
       set({
         loading: false,
-        error: error instanceof Error ? error.message : 'Não foi possível carregar as páginas.',
+        error: error instanceof Error ? error.message : 'Could not load pages.',
       });
     }
   },
