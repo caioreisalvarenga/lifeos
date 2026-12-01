@@ -74,7 +74,7 @@ export class SettingsService implements ISettingsService {
 
   async resetWorkspace(userId: string) {
     await this.settingsRepository.resetWorkspace(userId);
-    return { message: 'Workspace limpo. Páginas, metas, anotações e FSL foram removidos.' };
+    return { message: 'Espaço de trabalho limpo. Páginas, metas, anotações e FSL foram removidos.' };
   }
 
   async deleteAccount(userId: string, password: string) {
