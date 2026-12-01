@@ -1,26 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Keyboard, Menu } from 'lucide-react';
+import { useI18n } from '../i18n';
 import { Sidebar } from '../components/Sidebar';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { LanguageToggle } from '../components/LanguageToggle';
 import { Modal } from '../components/Modal';
 import { ToastContainer } from '../components/ToastContainer';
 import { usePagesStore } from '../store/pages';
+import { settingsService } from '../services/settings';
+import { useLocaleStore } from '../store/locale';
 import { toast } from '../store/toast';
-
-const SHORTCUTS = [
-  { keys: ['?'], description: 'Mostrar atalhos de teclado' },
-  { keys: ['Ctrl', 'S'], description: 'Salvar (o app já salva automaticamente)' },
-  { keys: ['g', 'd'], description: 'Ir para Dashboard' },
-  { keys: ['g', 'p'], description: 'Ir para Páginas' },
-  { keys: ['g', 'n'], description: 'Ir para Anotações' },
-  { keys: ['g', 'm'], description: 'Ir para Metas' },
-  { keys: ['g', 'f'], description: 'Ir para FSL' },
-  { keys: ['g', 't'], description: 'Ir para Trello' },
-  { keys: ['g', 's'], description: 'Ir para Configurações' },
-  { keys: ['Delete'], description: 'Excluir item focado (página/anotação/meta)' },
-  { keys: ['Esc'], description: 'Fechar modal/menu' },
-];
 
 function isTypingTarget(target: EventTarget | null) {
   const el = target as HTMLElement | null;
@@ -32,6 +22,7 @@ function isTypingTarget(target: EventTarget | null) {
 }
 
 export function AppLayout() {
+  const { t } = useI18n();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const location = useLocation();
@@ -39,88 +30,84 @@ export function AppLayout() {
   const fetchPages = usePagesStore((state) => state.fetchPages);
   const pendingGoRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [location.pathname]);
+  const shortcuts = useMemo(() => ([
+    { keys: ['?'], description: t('editor.autoFormat') ? 'Show keyboard shortcuts' : 'Show keyboard shortcuts' },
+  ]), [t]);
+  // Simpler: build inline with t
+  const SHORTCUTS = [
+    { keys: ['?'], description: t('common.menu') === 'Menu' ? 'Show keyboard shortcuts' : 'Mostrar atalhos de teclado' },
+    { keys: ['Ctrl', 'S'], description: t('common.saved') === 'Saved' ? 'Save (auto-saved)' : 'Save (salvo automaticamente)' },
+    { keys: ['g', 'd'], description: `${t('nav.dashboard')}` },
+    { keys: ['g', 'p'], description: `${t('nav.pages')}` },
+    { keys: ['g', 'n'], description: `${t('nav.notes')}` },
+    { keys: ['g', 'm'], description: `${t('nav.goals')}` },
+    { keys: ['g', 'f'], description: `${t('nav.fsl')}` },
+    { keys: ['g', 't'], description: `${t('nav.trello')}` },
+    { keys: ['g', 's'], description: `${t('nav.settings')}` },
+    { keys: ['Esc'], description: t('common.close') },
+  ];
 
+  useEffect(() => { setMobileOpen(false); }, [location.pathname]);
+  useEffect(() => { void fetchPages(); }, [fetchPages]);
   useEffect(() => {
-    void fetchPages();
-  }, [fetchPages]);
+    void (async () => {
+      try {
+        const data = await settingsService.get();
+        if (data?.preferences?.locale) useLocaleStore.getState().setLocale(data.preferences.locale);
+      } catch {}
+    })();
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented) return;
-
       const typing = isTypingTarget(event.target);
       const ctrlOrMeta = event.ctrlKey || event.metaKey;
 
       if (ctrlOrMeta && event.key.toLowerCase() === 's') {
         event.preventDefault();
-        toast.info('Alterações são salvas automaticamente.');
+        toast.info(t('editor.savedAutomatically'));
         return;
       }
-
       if (typing) return;
-
       if (event.key === '?' || (event.shiftKey && event.key === '/')) {
         event.preventDefault();
         setShortcutsOpen((v) => !v);
         return;
       }
-
       if (event.key === 'Escape') {
-        if (shortcutsOpen) {
-          event.preventDefault();
-          setShortcutsOpen(false);
-          return;
-        }
-        if (mobileOpen) {
-          event.preventDefault();
-          setMobileOpen(false);
-          return;
-        }
+        if (shortcutsOpen) { event.preventDefault(); setShortcutsOpen(false); return; }
+        if (mobileOpen) { event.preventDefault(); setMobileOpen(false); return; }
       }
-
       if (ctrlOrMeta || event.altKey) return;
-
       const key = event.key.toLowerCase();
       if (pendingGoRef.current !== null) {
         window.clearTimeout(pendingGoRef.current);
         pendingGoRef.current = null;
         const routes: Record<string, { to: string; label: string }> = {
-          d: { to: '/', label: 'Dashboard' },
-          p: { to: '/pages', label: 'Páginas' },
-          n: { to: '/notes', label: 'Anotações' },
-          m: { to: '/goals', label: 'Metas' },
-          f: { to: '/fsl', label: 'FSL' },
-          t: { to: '/trello', label: 'Trello' },
-          s: { to: '/settings', label: 'Configurações' },
+          d: { to: '/', label: t('nav.dashboard') },
+          p: { to: '/pages', label: t('nav.pages') },
+          n: { to: '/notes', label: t('nav.notes') },
+          m: { to: '/goals', label: t('nav.goals') },
+          f: { to: '/fsl', label: t('nav.fsl') },
+          t: { to: '/trello', label: t('nav.trello') },
+          s: { to: '/settings', label: t('nav.settings') },
         };
         const dest = routes[key];
-        if (dest) {
-          event.preventDefault();
-          navigate(dest.to);
-          toast.info(`Indo para ${dest.label}.`);
-        }
+        if (dest) { event.preventDefault(); navigate(dest.to); toast.info(dest.label); }
         return;
       }
-
       if (key === 'g') {
-        pendingGoRef.current = window.setTimeout(() => {
-          pendingGoRef.current = null;
-        }, 800);
+        pendingGoRef.current = window.setTimeout(() => { pendingGoRef.current = null; }, 800);
       }
     };
 
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
-      if (pendingGoRef.current !== null) {
-        window.clearTimeout(pendingGoRef.current);
-        pendingGoRef.current = null;
-      }
+      if (pendingGoRef.current !== null) { window.clearTimeout(pendingGoRef.current); pendingGoRef.current = null; }
     };
-  }, [mobileOpen, navigate, shortcutsOpen]);
+  }, [mobileOpen, navigate, shortcutsOpen, t]);
 
   return (
     <div className="min-h-dvh bg-canvas">
@@ -129,7 +116,7 @@ export function AppLayout() {
       {mobileOpen ? (
         <button
           type="button"
-          aria-label="Fechar menu"
+          aria-label={t('common.closeMenu')}
           onClick={() => setMobileOpen(false)}
           className="fixed inset-0 z-40 animate-fade-in bg-black/40 backdrop-blur-[1px] md:hidden"
         />
@@ -141,7 +128,7 @@ export function AppLayout() {
             type="button"
             onClick={() => setMobileOpen(true)}
             className="rounded-md p-1.5 text-muted hover:bg-line/40 hover:text-ink"
-            aria-label="Abrir menu"
+            aria-label={t('common.menu')}
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -159,11 +146,12 @@ export function AppLayout() {
               type="button"
               onClick={() => setShortcutsOpen(true)}
               className="rounded-md p-1.5 text-muted hover:bg-line/40 hover:text-ink"
-              aria-label="Atalhos de teclado"
-              title="Atalhos de teclado (?)"
+              aria-label="Keyboard shortcuts"
+              title="Keyboard shortcuts (?)"
             >
               <Keyboard className="h-4 w-4" />
             </button>
+            <LanguageToggle compact />
             <ThemeToggle compact />
           </div>
         </header>
@@ -178,24 +166,16 @@ export function AppLayout() {
       <Modal
         open={shortcutsOpen}
         onClose={() => setShortcutsOpen(false)}
-        title="Atalhos de teclado"
-        description="Navegue e execute ações mais rápido pelo teclado."
+        title={t('common.menu') === 'Menu' ? 'Keyboard shortcuts' : 'Atalhos de teclado'}
+        description={t('common.menu') === 'Menu' ? 'Navigate and act faster with the keyboard.' : 'Navegue e execute ações mais rápido pelo teclado.'}
       >
         <div className="space-y-2">
           {SHORTCUTS.map((shortcut) => (
-            <div
-              key={shortcut.description}
-              className="flex items-center justify-between gap-4 rounded-lg border border-line bg-canvas/40 px-3 py-2"
-            >
+            <div key={shortcut.description + shortcut.keys.join('-')} className="flex items-center justify-between gap-4 rounded-lg border border-line bg-canvas/40 px-3 py-2">
               <span className="text-xs text-muted">{shortcut.description}</span>
               <span className="flex shrink-0 items-center gap-1">
                 {shortcut.keys.map((key) => (
-                  <kbd
-                    key={`${shortcut.description}-${key}`}
-                    className="rounded border border-line bg-surface px-1.5 py-0.5 text-[10px] font-medium text-ink"
-                  >
-                    {key}
-                  </kbd>
+                  <kbd key={`${shortcut.description}-${key}`} className="rounded border border-line bg-surface px-1.5 py-0.5 text-[10px] font-medium text-ink">{key}</kbd>
                 ))}
               </span>
             </div>

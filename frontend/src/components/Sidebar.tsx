@@ -15,6 +15,7 @@ import {
   Target,
   X,
 } from 'lucide-react';
+import { useI18n } from '../i18n';
 import { useAuthStore } from '../store/auth';
 import { useFslStore } from '../store/fsl';
 import { useGoalsStore } from '../store/goals';
@@ -23,6 +24,7 @@ import { usePagesStore } from '../store/pages';
 import { GOAL_STATUS_META, NOTE_COLOR_META, cn, getErrorMessage } from '../lib/utils';
 import { Avatar } from './Avatar';
 import { ThemeToggle } from './ThemeToggle';
+import { LanguageToggle } from './LanguageToggle';
 
 interface SidebarProps {
   open: boolean;
@@ -37,6 +39,7 @@ function navLinkClass({ isActive }: { isActive: boolean }) {
 }
 
 export function Sidebar({ open, onClose }: SidebarProps) {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
   const user = useAuthStore((state) => state.user);
@@ -71,38 +74,16 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   const [creatingFsl, setCreatingFsl] = useState(false);
   const [fslError, setFslError] = useState<string | null>(null);
 
-  useEffect(() => {
-    void fetchPages();
-  }, [fetchPages]);
+  useEffect(() => { void fetchPages(); }, [fetchPages]);
+  useEffect(() => { void fetchNotes(); }, [fetchNotes]);
+  useEffect(() => { void fetchGoals(); }, [fetchGoals]);
+  useEffect(() => { void fetchFslItems(); }, [fetchFslItems]);
 
   useEffect(() => {
-    void fetchNotes();
-  }, [fetchNotes]);
-
-  useEffect(() => {
-    void fetchGoals();
-  }, [fetchGoals]);
-
-  useEffect(() => {
-    void fetchFslItems();
-  }, [fetchFslItems]);
-
-  useEffect(() => {
-    if (location.pathname.startsWith('/pages')) {
-      setPagesOpen(true);
-    }
-
-    if (location.pathname.startsWith('/notes')) {
-      setNotesOpen(true);
-    }
-
-    if (location.pathname.startsWith('/goals')) {
-      setGoalsOpen(true);
-    }
-
-    if (location.pathname.startsWith('/fsl')) {
-      setFslOpen(true);
-    }
+    if (location.pathname.startsWith('/pages')) setPagesOpen(true);
+    if (location.pathname.startsWith('/notes')) setNotesOpen(true);
+    if (location.pathname.startsWith('/goals')) setGoalsOpen(true);
+    if (location.pathname.startsWith('/fsl')) setFslOpen(true);
   }, [location.pathname]);
 
   async function handleCreatePage() {
@@ -114,7 +95,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
       navigate(`/pages/${page.id}`);
       onClose();
     } catch (createError) {
-      setError(getErrorMessage(createError, 'Não foi possível criar a página.'));
+      setError(getErrorMessage(createError, t('sidebar.createPageError')));
     } finally {
       setCreating(false);
     }
@@ -123,19 +104,10 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   const pagesActive = location.pathname.startsWith('/pages');
 
   function handlePagesMenu() {
-    if (pages.length === 0) {
-      navigate('/pages');
-      onClose();
-      return;
-    }
-
+    if (pages.length === 0) { navigate('/pages'); onClose(); return; }
     const next = !pagesOpen;
     setPagesOpen(next);
-
-    if (next) {
-      navigate('/pages');
-    }
-
+    if (next) navigate('/pages');
     onClose();
   }
 
@@ -148,7 +120,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
       navigate(`/notes/${note.id}`);
       onClose();
     } catch (createError) {
-      setNoteError(getErrorMessage(createError, 'Não foi possível criar a anotação.'));
+      setNoteError(getErrorMessage(createError, t('sidebar.createNoteError')));
     } finally {
       setCreatingNote(false);
     }
@@ -157,19 +129,10 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   const notesActive = location.pathname.startsWith('/notes');
 
   function handleNotesMenu() {
-    if (notes.length === 0) {
-      navigate('/notes');
-      onClose();
-      return;
-    }
-
+    if (notes.length === 0) { navigate('/notes'); onClose(); return; }
     const next = !notesOpen;
     setNotesOpen(next);
-
-    if (next) {
-      navigate('/notes');
-    }
-
+    if (next) navigate('/notes');
     onClose();
   }
 
@@ -177,37 +140,24 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   const goalsMenuVisible = goals.length > 1;
 
   function handleGoalsMenu() {
-    if (!goalsMenuVisible) {
-      navigate('/goals');
-      onClose();
-      return;
-    }
-
+    if (!goalsMenuVisible) { navigate('/goals'); onClose(); return; }
     const next = !goalsOpen;
     setGoalsOpen(next);
-
-    if (next) {
-      navigate('/goals');
-    }
-
+    if (next) navigate('/goals');
     onClose();
   }
 
   async function handleCreateGoal() {
-    if (pages.length === 0) {
-      setGoalError('Crie uma página antes de adicionar metas.');
-      return;
-    }
-
+    if (pages.length === 0) { setGoalError(t('sidebar.createPageBeforeGoals')); return; }
     setCreatingGoal(true);
     setGoalError(null);
     try {
-      const created = await createGoal({ title: 'Nova meta', pageId: pages[0].id });
+      const created = await createGoal({ title: t('sidebar.newGoal'), pageId: pages[0].id });
       setGoalsOpen(true);
       navigate(`/goals/${created.id}`);
       onClose();
     } catch (createError) {
-      setGoalError(getErrorMessage(createError, 'Não foi possível criar a meta.'));
+      setGoalError(getErrorMessage(createError, t('sidebar.createGoalError')));
     } finally {
       setCreatingGoal(false);
     }
@@ -217,11 +167,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   const fslMenuVisible = fslItems.length > 0;
 
   function handleFslMenu() {
-    if (!fslMenuVisible) {
-      navigate('/fsl');
-      onClose();
-      return;
-    }
+    if (!fslMenuVisible) { navigate('/fsl'); onClose(); return; }
     const next = !fslOpen;
     setFslOpen(next);
     if (next) navigate('/fsl');
@@ -232,12 +178,12 @@ export function Sidebar({ open, onClose }: SidebarProps) {
     setCreatingFsl(true);
     setFslError(null);
     try {
-      const created = await createFslItem({ title: 'Novo item', type: 'FILM', status: 'PLANNED' });
+      const created = await createFslItem({ title: t('sidebar.newItem'), type: 'FILM', status: 'PLANNED' });
       setFslOpen(true);
       navigate(`/fsl/${created.id}`);
       onClose();
     } catch (createError) {
-      setFslError(getErrorMessage(createError, 'Não foi possível criar o item.'));
+      setFslError(getErrorMessage(createError, t('sidebar.createItemError')));
     } finally {
       setCreatingFsl(false);
     }
@@ -249,17 +195,14 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         'fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-line bg-sidebar transition-transform duration-200 ease-out md:translate-x-0',
         open ? 'translate-x-0' : '-translate-x-full',
       )}
-      aria-label="Menu principal"
+      aria-label={t('nav.mainMenu')}
     >
       <div className="flex h-14 items-center gap-2.5 px-4">
         <button
           type="button"
-          onClick={() => {
-            navigate('/');
-            onClose();
-          }}
+          onClick={() => { navigate('/'); onClose(); }}
           className="flex min-w-0 items-center gap-2 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-          aria-label="Ir para o Dashboard"
+          aria-label={t('nav.goToDashboard')}
         >
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-accent to-indigo-600 text-accent-fg shadow-sm">
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
@@ -274,7 +217,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
           type="button"
           onClick={onClose}
           className="ml-auto rounded-md p-1.5 text-muted hover:bg-line/40 hover:text-ink md:hidden"
-          aria-label="Fechar menu"
+          aria-label={t('common.closeMenu')}
         >
           <X className="h-4 w-4" />
         </button>
@@ -282,21 +225,21 @@ export function Sidebar({ open, onClose }: SidebarProps) {
 
       <nav className="flex min-h-0 flex-1 flex-col px-3 py-2">
         <p className="mb-1 px-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-faint">
-          Espaço de trabalho
+          {t('nav.workspace')}
         </p>
 
         <ul className="min-h-0 space-y-0.5 overflow-y-auto">
           <li>
             <NavLink to="/" end onClick={onClose} className={navLinkClass}>
               <House className="h-4 w-4 shrink-0" />
-              Dashboard
+              {t('nav.dashboard')}
             </NavLink>
           </li>
 
           <li>
             <NavLink to="/trello" onClick={onClose} className={navLinkClass}>
               <Kanban className="h-4 w-4 shrink-0" />
-              Trello
+              {t('nav.trello')}
             </NavLink>
           </li>
 
@@ -310,21 +253,16 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                 className={cn(navLinkClass({ isActive: pagesActive }), 'w-full text-left')}
               >
                 <Files className="h-4 w-4 shrink-0" />
-                Páginas
+                {t('nav.pages')}
                 <span className="ml-auto rounded bg-black/5 px-1.5 py-0.5 text-[10px] tabular-nums text-faint dark:bg-white/10">
                   {pages.length}
                 </span>
-                <ChevronDown
-                  className={cn(
-                    'h-3.5 w-3.5 shrink-0 text-faint transition-transform',
-                    pagesOpen && 'rotate-180',
-                  )}
-                />
+                <ChevronDown className={cn('h-3.5 w-3.5 shrink-0 text-faint transition-transform', pagesOpen && 'rotate-180')} />
               </button>
             ) : (
               <NavLink to="/pages" onClick={onClose} className={navLinkClass}>
                 <Files className="h-4 w-4 shrink-0" />
-                Páginas
+                {t('nav.pages')}
               </NavLink>
             )}
 
@@ -336,12 +274,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                     to={`/pages/${page.id}`}
                     onClick={onClose}
                     className={({ isActive }) =>
-                      cn(
-                        'flex items-center gap-2 rounded-md px-2 py-1.5 text-[12.5px] transition-colors',
-                        isActive
-                          ? 'bg-line/50 text-ink'
-                          : 'text-muted hover:bg-line/30 hover:text-ink',
-                      )
+                      cn('flex items-center gap-2 rounded-md px-2 py-1.5 text-[12.5px] transition-colors', isActive ? 'bg-line/50 text-ink' : 'text-muted hover:bg-line/30 hover:text-ink')
                     }
                     title={page.title}
                   >
@@ -350,18 +283,9 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                   </NavLink>
                 ))}
 
-                <button
-                  type="button"
-                  onClick={handleCreatePage}
-                  disabled={creating}
-                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[12.5px] text-muted transition-colors hover:bg-line/30 hover:text-ink disabled:opacity-60"
-                >
-                  {creating ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Plus className="h-3.5 w-3.5" />
-                  )}
-                  {creating ? 'Criando…' : 'Nova página'}
+                <button type="button" onClick={handleCreatePage} disabled={creating} className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[12.5px] text-muted transition-colors hover:bg-line/30 hover:text-ink disabled:opacity-60">
+                  {creating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
+                  {creating ? t('sidebar.creating') : t('sidebar.newPage')}
                 </button>
 
                 {error ? <p className="px-2 py-1 text-[10px] text-red-500">{error}</p> : null}
@@ -379,21 +303,14 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                 className={cn(navLinkClass({ isActive: notesActive }), 'w-full text-left')}
               >
                 <StickyNote className="h-4 w-4 shrink-0" />
-                Anotações
-                <span className="ml-auto rounded bg-black/5 px-1.5 py-0.5 text-[10px] tabular-nums text-faint dark:bg-white/10">
-                  {notes.length}
-                </span>
-                <ChevronDown
-                  className={cn(
-                    'h-3.5 w-3.5 shrink-0 text-faint transition-transform',
-                    notesOpen && 'rotate-180',
-                  )}
-                />
+                {t('nav.notes')}
+                <span className="ml-auto rounded bg-black/5 px-1.5 py-0.5 text-[10px] tabular-nums text-faint dark:bg-white/10">{notes.length}</span>
+                <ChevronDown className={cn('h-3.5 w-3.5 shrink-0 text-faint transition-transform', notesOpen && 'rotate-180')} />
               </button>
             ) : (
               <NavLink to="/notes" onClick={onClose} className={navLinkClass}>
                 <StickyNote className="h-4 w-4 shrink-0" />
-                Anotações
+                {t('nav.notes')}
               </NavLink>
             )}
 
@@ -407,36 +324,20 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                       to={`/notes/${note.id}`}
                       onClick={onClose}
                       className={({ isActive }) =>
-                        cn(
-                          'flex items-center gap-2 rounded-md px-2 py-1.5 text-[12.5px] transition-colors',
-                          isActive
-                            ? 'bg-line/50 text-ink'
-                            : 'text-muted hover:bg-line/30 hover:text-ink',
-                        )
+                        cn('flex items-center gap-2 rounded-md px-2 py-1.5 text-[12.5px] transition-colors', isActive ? 'bg-line/50 text-ink' : 'text-muted hover:bg-line/30 hover:text-ink')
                       }
                       title={note.title}
                     >
                       <span className={cn('h-2 w-2 shrink-0 rounded-full', meta.dot)} />
                       <span className="truncate">{note.title}</span>
-                      {note.pinned ? (
-                        <Pin className="ml-auto h-2.5 w-2.5 shrink-0 fill-current text-accent" />
-                      ) : null}
+                      {note.pinned ? <Pin className="ml-auto h-2.5 w-2.5 shrink-0 fill-current text-accent" /> : null}
                     </NavLink>
                   );
                 })}
 
-                <button
-                  type="button"
-                  onClick={handleCreateNote}
-                  disabled={creatingNote}
-                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[12.5px] text-muted transition-colors hover:bg-line/30 hover:text-ink disabled:opacity-60"
-                >
-                  {creatingNote ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Plus className="h-3.5 w-3.5" />
-                  )}
-                  {creatingNote ? 'Criando…' : 'Nova anotação'}
+                <button type="button" onClick={handleCreateNote} disabled={creatingNote} className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[12.5px] text-muted transition-colors hover:bg-line/30 hover:text-ink disabled:opacity-60">
+                  {creatingNote ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
+                  {creatingNote ? t('sidebar.creating') : t('sidebar.newNote')}
                 </button>
 
                 {noteError ? <p className="px-2 py-1 text-[10px] text-red-500">{noteError}</p> : null}
@@ -454,21 +355,14 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                 className={cn(navLinkClass({ isActive: goalsActive }), 'w-full text-left')}
               >
                 <Target className="h-4 w-4 shrink-0" />
-                Metas
-                <span className="ml-auto rounded bg-black/5 px-1.5 py-0.5 text-[10px] tabular-nums text-faint dark:bg-white/10">
-                  {goals.length}
-                </span>
-                <ChevronDown
-                  className={cn(
-                    'h-3.5 w-3.5 shrink-0 text-faint transition-transform',
-                    goalsOpen && 'rotate-180',
-                  )}
-                />
+                {t('nav.goals')}
+                <span className="ml-auto rounded bg-black/5 px-1.5 py-0.5 text-[10px] tabular-nums text-faint dark:bg-white/10">{goals.length}</span>
+                <ChevronDown className={cn('h-3.5 w-3.5 shrink-0 text-faint transition-transform', goalsOpen && 'rotate-180')} />
               </button>
             ) : (
               <NavLink to="/goals" onClick={onClose} className={navLinkClass}>
                 <Target className="h-4 w-4 shrink-0" />
-                Metas
+                {t('nav.goals')}
               </NavLink>
             )}
 
@@ -482,12 +376,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                       to={`/goals/${goal.id}`}
                       onClick={onClose}
                       className={({ isActive }) =>
-                        cn(
-                          'flex items-center gap-2 rounded-md px-2 py-1.5 text-[12.5px] transition-colors',
-                          isActive
-                            ? 'bg-line/50 text-ink'
-                            : 'text-muted hover:bg-line/30 hover:text-ink',
-                        )
+                        cn('flex items-center gap-2 rounded-md px-2 py-1.5 text-[12.5px] transition-colors', isActive ? 'bg-line/50 text-ink' : 'text-muted hover:bg-line/30 hover:text-ink')
                       }
                       title={goal.title}
                     >
@@ -497,18 +386,9 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                   );
                 })}
 
-                <button
-                  type="button"
-                  onClick={handleCreateGoal}
-                  disabled={creatingGoal}
-                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[12.5px] text-muted transition-colors hover:bg-line/30 hover:text-ink disabled:opacity-60"
-                >
-                  {creatingGoal ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Plus className="h-3.5 w-3.5" />
-                  )}
-                  {creatingGoal ? 'Criando…' : 'Nova meta'}
+                <button type="button" onClick={handleCreateGoal} disabled={creatingGoal} className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[12.5px] text-muted transition-colors hover:bg-line/30 hover:text-ink disabled:opacity-60">
+                  {creatingGoal ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
+                  {creatingGoal ? t('sidebar.creating') : t('sidebar.newGoal')}
                 </button>
 
                 {goalError ? <p className="px-2 py-1 text-[10px] text-red-500">{goalError}</p> : null}
@@ -526,45 +406,28 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                 className={cn(navLinkClass({ isActive: fslActive }), 'w-full text-left')}
               >
                 <Library className="h-4 w-4 shrink-0" />
-                FSL
-                <span className="ml-auto rounded bg-black/5 px-1.5 py-0.5 text-[10px] tabular-nums text-faint dark:bg-white/10">
-                  {fslItems.length}
-                </span>
-                <ChevronDown
-                  className={cn(
-                    'h-3.5 w-3.5 shrink-0 text-faint transition-transform',
-                    fslOpen && 'rotate-180',
-                  )}
-                />
+                {t('nav.fsl')}
+                <span className="ml-auto rounded bg-black/5 px-1.5 py-0.5 text-[10px] tabular-nums text-faint dark:bg-white/10">{fslItems.length}</span>
+                <ChevronDown className={cn('h-3.5 w-3.5 shrink-0 text-faint transition-transform', fslOpen && 'rotate-180')} />
               </button>
             ) : (
               <NavLink to="/fsl" onClick={onClose} className={navLinkClass}>
                 <Library className="h-4 w-4 shrink-0" />
-                FSL
+                {t('nav.fsl')}
               </NavLink>
             )}
 
             {fslMenuVisible && fslOpen ? (
               <div id="sidebar-fsl" className="ml-3 mt-1 space-y-0.5 border-l border-line pl-2">
                 {fslItems.map((item) => {
-                  const dot =
-                    item.type === 'FILM'
-                      ? 'bg-rose-400'
-                      : item.type === 'SERIES'
-                        ? 'bg-sky-400'
-                        : 'bg-emerald-400';
+                  const dot = item.type === 'FILM' ? 'bg-rose-400' : item.type === 'SERIES' ? 'bg-sky-400' : 'bg-emerald-400';
                   return (
                     <NavLink
                       key={item.id}
                       to={`/fsl/${item.id}`}
                       onClick={onClose}
                       className={({ isActive }) =>
-                        cn(
-                          'flex items-center gap-2 rounded-md px-2 py-1.5 text-[12.5px] transition-colors',
-                          isActive
-                            ? 'bg-line/50 text-ink'
-                            : 'text-muted hover:bg-line/30 hover:text-ink',
-                        )
+                        cn('flex items-center gap-2 rounded-md px-2 py-1.5 text-[12.5px] transition-colors', isActive ? 'bg-line/50 text-ink' : 'text-muted hover:bg-line/30 hover:text-ink')
                       }
                       title={item.title}
                     >
@@ -574,18 +437,9 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                   );
                 })}
 
-                <button
-                  type="button"
-                  onClick={handleCreateFsl}
-                  disabled={creatingFsl}
-                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[12.5px] text-muted transition-colors hover:bg-line/30 hover:text-ink disabled:opacity-60"
-                >
-                  {creatingFsl ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Plus className="h-3.5 w-3.5" />
-                  )}
-                  {creatingFsl ? 'Criando…' : 'Novo item'}
+                <button type="button" onClick={handleCreateFsl} disabled={creatingFsl} className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[12.5px] text-muted transition-colors hover:bg-line/30 hover:text-ink disabled:opacity-60">
+                  {creatingFsl ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
+                  {creatingFsl ? t('sidebar.creating') : t('sidebar.newItem')}
                 </button>
 
                 {fslError ? <p className="px-2 py-1 text-[10px] text-red-500">{fslError}</p> : null}
@@ -595,45 +449,39 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         </ul>
 
         <p className="mb-1 mt-4 px-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-faint">
-          Oportunidades
+          {t('nav.opportunities')}
         </p>
       </nav>
 
       <div className="border-t border-line p-3">
         <ThemeToggle />
+        <LanguageToggle />
 
         <NavLink
           to="/settings"
           onClick={onClose}
           className={({ isActive }) =>
-            cn(
-              'mt-0.5 flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors',
-              isActive
-                ? 'bg-line/50 text-ink'
-                : 'text-muted hover:bg-line/40 hover:text-ink',
-            )
+            cn('mt-0.5 flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors', isActive ? 'bg-line/50 text-ink' : 'text-muted hover:bg-line/40 hover:text-ink')
           }
         >
           <span className="flex h-7 w-7 items-center justify-center rounded-md border border-line bg-canvas/60">
             <Settings className="h-3.5 w-3.5" />
           </span>
-          Configurações
+          {t('nav.settings')}
         </NavLink>
 
         <div className="mt-2 flex items-center gap-2.5 rounded-lg border border-line bg-canvas/40 px-2 py-2">
-          <Avatar name={user?.name ?? 'Usuário'} size="sm" />
+          <Avatar name={user?.name ?? t('common.you')} size="sm" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[12px] font-medium leading-tight text-ink">
-              {user?.name ?? 'Usuário'}
-            </p>
+            <p className="truncate text-[12px] font-medium leading-tight text-ink">{user?.name ?? t('common.you')}</p>
             <p className="truncate text-[10px] leading-tight text-faint">{user?.email}</p>
           </div>
           <button
             type="button"
             onClick={logout}
             className="rounded-md p-1.5 text-faint transition-colors hover:bg-red-500/10 hover:text-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40"
-            aria-label="Sair"
-            title="Sair"
+            aria-label={t('nav.logout')}
+            title={t('nav.logout')}
           >
             <LogOut className="h-3.5 w-3.5" />
           </button>
