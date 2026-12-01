@@ -110,7 +110,7 @@ export interface NoteInput {
   pageId?: string | null;
 }
 
-export type Locale = 'pt-BR' | 'en-US' | 'es-ES';
+export type Locale = 'en' | 'pt-BR' | 'en-US';
 export type WeekStart = 'sunday' | 'monday';
 export type DateFormat = 'DD/MM/YYYY' | 'MM/DD/YYYY' | 'YYYY-MM-DD';
 
