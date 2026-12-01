@@ -1,5 +1,5 @@
 import { Navigate } from 'react-router-dom';
-import { ArrowRight, BookOpen, CheckCircle2, Loader2, LockKeyhole, Mail, Sparkles, Target, UserRound } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, Loader2, LockKeyhole, Mail, Target, UserRound } from 'lucide-react';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { useLoginController } from '../controllers/useLoginController';
 
@@ -44,9 +44,6 @@ export function LoginPage() {
             <button type="submit" disabled={c.submitting} className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-accent-fg shadow-sm transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-60">{c.submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}{c.mode === 'login' ? 'Entrar' : 'Criar conta'}{!c.submitting ? <ArrowRight className="h-4 w-4" /> : null}</button>
           </form>
 
-          <div className="my-5 flex items-center gap-3"><span className="h-px flex-1 bg-line" /><span className="text-[10px] font-medium uppercase tracking-wider text-faint">ou</span><span className="h-px flex-1 bg-line" /></div>
-          <button type="button" onClick={c.handleDemo} disabled={c.submitting} className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-line bg-elevated text-sm font-medium text-ink transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-60"><Sparkles className="h-4 w-4 text-accent" />Explorar com a conta demo</button>
-          <p className="mt-2 text-center text-[11px] text-faint">{c.DEMO_EMAIL} · {c.DEMO_PASSWORD}</p>
           <p className="mt-8 text-center text-xs text-muted">{c.mode === 'login' ? 'Ainda não tem uma conta?' : 'Já tem uma conta?'}{' '}<button type="button" onClick={c.switchMode} className="font-medium text-accent transition-opacity hover:opacity-80">{c.mode === 'login' ? 'Criar agora' : 'Entrar'}</button></p>
         </div>
       </div>
