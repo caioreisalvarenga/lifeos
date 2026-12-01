@@ -508,12 +508,12 @@ export function SettingsPage() {
       setResetModalOpen(false);
       setSectionFeedback('data', {
         type: 'success',
-        text: 'Workspace limpo. Páginas, metas, anotações e FSL foram removidos.',
+        text: 'Espaço de trabalho limpo. Páginas, metas, anotações e FSL foram removidos.',
       });
     } catch (error) {
       setSectionFeedback('data', {
         type: 'error',
-        text: getErrorMessage(error, 'Não foi possível limpar o workspace.'),
+        text: getErrorMessage(error, 'Não foi possível limpar o espaço de trabalho.'),
       });
     } finally {
       setResetting(false);
@@ -589,7 +589,7 @@ export function SettingsPage() {
         </div>
         <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em]">Configurações</h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
-          Gerencie seu perfil, segurança, aparência e preferências do workspace em um só lugar.
+          Gerencie seu perfil, segurança, aparência e preferências do seu espaço de trabalho em um só lugar.
         </p>
       </header>
 
@@ -922,7 +922,7 @@ export function SettingsPage() {
             <SectionCard
               icon={SlidersHorizontal}
               title="Preferências"
-              description="Ajuste como datas, idioma e horários aparecem no seu workspace."
+              description="Ajuste como datas, idioma e horários aparecem no seu espaço de trabalho."
             >
               <form onSubmit={handlePreferencesSubmit} className="space-y-5">
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -1152,7 +1152,7 @@ export function SettingsPage() {
                   </li>
                   <li className="flex gap-2.5">
                     <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                    Páginas, metas e anotações são armazenadas no banco do seu workspace.
+                    Páginas, metas e anotações são armazenadas no banco do seu espaço de trabalho.
                   </li>
                   <li className="flex gap-2.5">
                     <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
@@ -1163,7 +1163,7 @@ export function SettingsPage() {
 
               <SectionCard
                 icon={RotateCcw}
-                title="Repor workspace"
+                title="Repor espa�o de trabalho"
                 description="Remove todas as páginas, metas, anotações e FSL, mantendo sua conta."
                 tone="danger"
               >
@@ -1174,7 +1174,7 @@ export function SettingsPage() {
                   </p>
                   <Button variant="danger" onClick={() => setResetModalOpen(true)}>
                     <RotateCcw className="h-4 w-4" />
-                    Limpar workspace
+                    Limpar espa�o de trabalho
                   </Button>
                 </div>
               </SectionCard>
@@ -1279,7 +1279,7 @@ export function SettingsPage() {
       <Modal
         open={resetModalOpen}
         onClose={() => (resetting ? undefined : setResetModalOpen(false))}
-        title="Limpar workspace?"
+        title="Limpar espa�o de trabalho?"
         description="Todas as páginas, metas, anotações e FSL serão removidos permanentemente."
         footer={
           <>
@@ -1292,7 +1292,7 @@ export function SettingsPage() {
             </Button>
             <Button variant="danger" onClick={handleResetWorkspace} loading={resetting}>
               {!resetting ? <RotateCcw className="h-4 w-4" /> : null}
-              Limpar workspace
+              Limpar espa�o de trabalho
             </Button>
           </>
         }

@@ -282,7 +282,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
 
       <nav className="flex min-h-0 flex-1 flex-col px-3 py-2">
         <p className="mb-1 px-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-faint">
-          Workspace
+          Espaço de trabalho
         </p>
 
         <ul className="min-h-0 space-y-0.5 overflow-y-auto">
@@ -595,7 +595,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         </ul>
 
         <p className="mb-1 mt-4 px-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-faint">
-          Opportunities
+          Oportunidades
         </p>
       </nav>
 

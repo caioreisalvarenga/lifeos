@@ -9,24 +9,24 @@ export function OpportunitiesPage() {
         <div>
           <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-faint">
             <TrendingUp className="h-3.5 w-3.5" />
-            Money moves
+            Oportunidades de renda
           </div>
-          <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em]">Opportunities</h1>
+          <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em]">Oportunidades</h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
-            Track opportunities to make money, evaluate ideas, and turn them into action.
+            Acompanhe oportunidades de ganhar dinheiro, avalie ideias e transforme-as em ação.
           </p>
         </div>
         <Button disabled title="Em breve">
           <Plus className="h-4 w-4" />
-          New opportunity
+          Nova oportunidade
         </Button>
       </header>
 
       <section className="mt-8">
         <EmptyState
           icon={TrendingUp}
-          title="No opportunities yet"
-          description="Use this space to capture ways to make money — freelance gigs, side projects, deals, or ideas worth exploring."
+          title="Nenhuma oportunidade ainda"
+          description="Use este espaço para registrar formas de ganhar dinheiro — freelas, projetos paralelos, negócios ou ideias que valem explorar."
           className="py-16"
         />
       </section>
