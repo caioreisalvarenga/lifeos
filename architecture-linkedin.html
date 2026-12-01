@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arquitetura do LifeOS</title>
+  <style>
+    :root{--bg:#0b1220;--panel:#121b2f;--panel2:#18243d;--line:#2a3a5f;--text:#e8eefc;--muted:#a9bad8;--accent:#7c8cff;--accent2:#4fd1c5;--warn:#f6ad55;--ok:#68d391;}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(1200px 700px at 20% -10%,#1b2b52 0%,transparent 60%),radial-gradient(900px 600px at 100% 0%,#163a4a 0%,transparent 55%),var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;}
+    .canvas{width:1080px;min-height:1350px;margin:0 auto;padding:48px;}
+    .title{font-size:52px;font-weight:800;letter-spacing:-.03em;margin:0}.sub{margin:12px 0 0;color:var(--muted);font-size:22px}
+    .badge{display:inline-block;margin-top:22px;padding:10px 16px;border:1px solid #35508a;background:#16274a;border-radius:999px;color:#cfe0ff;font-size:14px;font-weight:600}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:34px}
+    .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+    .card h2{margin:0 0 6px;font-size:30px;letter-spacing:-.02em}.card p{margin:0 0 20px;color:var(--muted);font-size:16px}
+    .layer{border:1px solid #344a74;background:rgba(255,255,255,.02);border-radius:14px;padding:16px 18px;margin-top:12px}
+    .layer .name{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+    .view .name{color:var(--accent2)} .controller .name{color:var(--accent)} .model .name{color:var(--warn)}
+    .layer .desc{font-size:18px;font-weight:600}.layer .small{font-size:14px;color:var(--muted);margin-top:4px;line-height:1.45}
+    .arrow{display:flex;align-items:center;justify-content:center;color:#89a7e8;font-size:28px;margin:10px 0}
+    .flow{margin-top:28px;padding:20px 24px;border-radius:18px;border:1px dashed #3a5688;background:rgba(124,140,255,.07);font-size:18px;color:#dbe7ff}
+    .flow strong{color:#fff}
+    .back .layer .name{color:#8fb3ff}
+    .cross{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+    .pill{padding:12px 14px;border-radius:12px;background:#101a30;border:1px solid #30466f;font-size:14px;color:#d4e2ff}
+    .pill span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+    .bridge{margin:28px 0;display:flex;align-items:center;justify-content:center;gap:16px}
+    .bridge .line{flex:1;height:2px;background:linear-gradient(90deg,transparent,#5f7fbe,transparent)}
+    .bridge .label{padding:12px 20px;border-radius:999px;background:#17294a;border:1px solid #4060a0;color:#eaf1ff;font-weight:700;font-size:16px}
+    .footer{margin-top:26px;padding:20px 24px;border-radius:16px;background:#101a2d;border:1px solid #2d4268;color:var(--muted);font-size:16px;line-height:1.6}
+    .footer strong{color:var(--text)}
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <h1 class="title">Arquitetura do LifeOS</h1>
+    <p class="sub">Monorepo full-stack com separação clara de responsabilidades</p>
+    <div class="badge">React + Vite + TypeScript · Node + Express + TypeScript · Prisma + SQLite · MVC + SOLID</div>
+
+    <div class="bridge"><div class="line"></div><div class="label">HTTP / JSON / Bearer JWT</div><div class="line"></div></div>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Frontend</h2>
+        <p>SPA React organizada em MVC adaptado</p>
+        <div class="layer view"><div class="name">View</div><div class="desc">Pages, Components, Layouts</div><div class="small">Renderização da interface, formulários, feedback visual e navegação.</div></div>
+        <div class="arrow">↓</div>
+        <div class="layer controller"><div class="name">Controller</div><div class="desc">Hooks Controllers <code>use*Controller</code></div><div class="small">Orquestram estado de tela, handlers, validações de UI e fluxo entre view e dados.</div></div>
+        <div class="arrow">↓</div>
+        <div class="layer model"><div class="name">Model / Data</div><div class="desc">Services + Stores + Types</div><div class="small">Axios API, Zustand stores, tipos de domínio e utilitários compartilhados.</div></div>
+        <div class="flow"><strong>Fluxo:</strong> Usuário → View → Controller → Service/Store → API <code>/api</code></div>
+      </section>
+
+      <section class="card back">
+        <h2>Backend</h2>
+        <p>API REST em camadas com MVC pragmático + SOLID</p>
+        <div class="layer"><div class="name">Routes</div><div class="desc">Mapeamento de endpoints HTTP</div></div>
+        <div class="arrow">↓</div>
+        <div class="layer"><div class="name">Controllers</div><div class="desc">Camada HTTP fina</div><div class="small">Recebe request, valida entrada e delega para services.</div></div>
+        <div class="arrow">↓</div>
+        <div class="layer"><div class="name">Services</div><div class="desc">Regras de negócio (SRP)</div><div class="small">Casos de uso, ownership, validações de domínio e orquestração.</div></div>
+        <div class="arrow">↓</div>
+        <div class="layer"><div class="name">Repositories</div><div class="desc">Interfaces + Prisma (DIP)</div><div class="small">Abstraem acesso a dados; services dependem de interfaces.</div></div>
+        <div class="arrow">↓</div>
+        <div class="layer"><div class="name">Data</div><div class="desc">Prisma Client → SQLite</div><div class="small">Schema relacional, ownership por usuário, preparado para PostgreSQL.</div></div>
+
+        <div class="cross">
+          <div class="pill">Validators (Zod)<span>DTOs/schemas de entrada</span></div>
+          <div class="pill">Auth Middleware<span>JWT / requireAuth</span></div>
+          <div class="pill">Error Handler<span>Zod, HttpError, Prisma, 500</span></div>
+          <div class="pill">Container<span>DI manual / composition root</span></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="footer">
+      <strong>Padrão aplicado:</strong> MVC para separar responsabilidades e SOLID para reduzir acoplamento.
+      No backend, controllers ficam finos e a lógica de negócio fica em services que dependem de interfaces de repositório (DIP).
+      No frontend, as páginas atuam como View e hooks controllers centralizam a orquestração da UI.
+    </div>
+  </div>
+</body>
+</html>
