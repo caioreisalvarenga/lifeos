@@ -1,18 +1,12 @@
 import { Router } from 'express';
-import {
-  createNote,
-  deleteNote,
-  getNote,
-  listNotes,
-  updateNote,
-} from '../controllers/noteController';
+import { noteController } from '../container';
 
 const router = Router();
 
-router.get('/', listNotes);
-router.post('/', createNote);
-router.get('/:id', getNote);
-router.put('/:id', updateNote);
-router.delete('/:id', deleteNote);
+router.get('/', noteController.list);
+router.post('/', noteController.create);
+router.get('/:id', noteController.get);
+router.put('/:id', noteController.update);
+router.delete('/:id', noteController.delete);
 
 export default router;

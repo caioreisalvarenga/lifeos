@@ -1,18 +1,12 @@
 import { Router } from 'express';
-import {
-  createFslItem,
-  deleteFslItem,
-  getFslItem,
-  listFslItems,
-  updateFslItem,
-} from '../controllers/fslController';
+import { fslController } from '../container';
 
 const router = Router();
 
-router.get('/', listFslItems);
-router.post('/', createFslItem);
-router.get('/:id', getFslItem);
-router.put('/:id', updateFslItem);
-router.delete('/:id', deleteFslItem);
+router.get('/', fslController.list);
+router.post('/', fslController.create);
+router.get('/:id', fslController.get);
+router.put('/:id', fslController.update);
+router.delete('/:id', fslController.delete);
 
 export default router;

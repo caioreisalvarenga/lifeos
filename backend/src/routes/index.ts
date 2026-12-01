@@ -7,7 +7,7 @@ import noteRoutes from './noteRoutes';
 import boardRoutes from './boardRoutes';
 import fslRoutes from './fslRoutes';
 import settingsRoutes from './settingsRoutes';
-import { getDashboard } from '../controllers/dashboardController';
+import { dashboardController } from '../container';
 
 const router = Router();
 
@@ -18,6 +18,6 @@ router.use('/notes', requireAuth, noteRoutes);
 router.use('/boards', requireAuth, boardRoutes);
 router.use('/fsl', requireAuth, fslRoutes);
 router.use('/settings', requireAuth, settingsRoutes);
-router.get('/dashboard', requireAuth, getDashboard);
+router.get('/dashboard', requireAuth, dashboardController.get);
 
 export default router;

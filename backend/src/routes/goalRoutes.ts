@@ -1,18 +1,12 @@
 import { Router } from 'express';
-import {
-  createGoal,
-  deleteGoal,
-  getGoal,
-  listGoals,
-  updateGoal,
-} from '../controllers/goalController';
+import { goalController } from '../container';
 
 const router = Router();
 
-router.get('/', listGoals);
-router.get('/:id', getGoal);
-router.post('/', createGoal);
-router.put('/:id', updateGoal);
-router.delete('/:id', deleteGoal);
+router.get('/', goalController.list);
+router.post('/', goalController.create);
+router.get('/:id', goalController.get);
+router.put('/:id', goalController.update);
+router.delete('/:id', goalController.delete);
 
 export default router;

@@ -1,32 +1,20 @@
-﻿import { Router } from 'express';
-import {
-  createBoard,
-  createCard,
-  createList,
-  deleteBoard,
-  deleteCard,
-  deleteList,
-  getBoard,
-  listBoards,
-  updateBoard,
-  updateCard,
-  updateList,
-} from '../controllers/boardController';
+import { Router } from 'express';
+import { boardController } from '../container';
 
 const router = Router();
 
-router.get('/', listBoards);
-router.post('/', createBoard);
-router.get('/:id', getBoard);
-router.put('/:id', updateBoard);
-router.delete('/:id', deleteBoard);
+router.get('/', boardController.listBoards);
+router.post('/', boardController.createBoard);
+router.get('/:id', boardController.getBoard);
+router.put('/:id', boardController.updateBoard);
+router.delete('/:id', boardController.deleteBoard);
 
-router.post('/:boardId/lists', createList);
-router.put('/:boardId/lists/:listId', updateList);
-router.delete('/:boardId/lists/:listId', deleteList);
+router.post('/:boardId/lists', boardController.createList);
+router.put('/:boardId/lists/:listId', boardController.updateList);
+router.delete('/:boardId/lists/:listId', boardController.deleteList);
 
-router.post('/:boardId/cards', createCard);
-router.put('/:boardId/cards/:cardId', updateCard);
-router.delete('/:boardId/cards/:cardId', deleteCard);
+router.post('/:boardId/cards', boardController.createCard);
+router.put('/:boardId/cards/:cardId', boardController.updateCard);
+router.delete('/:boardId/cards/:cardId', boardController.deleteCard);
 
 export default router;

@@ -1,18 +1,12 @@
 import { Router } from 'express';
-import {
-  createPage,
-  deletePage,
-  getPage,
-  listPages,
-  updatePage,
-} from '../controllers/pageController';
+import { pageController } from '../container';
 
 const router = Router();
 
-router.get('/', listPages);
-router.post('/', createPage);
-router.get('/:id', getPage);
-router.put('/:id', updatePage);
-router.delete('/:id', deletePage);
+router.get('/', pageController.list);
+router.post('/', pageController.create);
+router.get('/:id', pageController.get);
+router.put('/:id', pageController.update);
+router.delete('/:id', pageController.delete);
 
 export default router;

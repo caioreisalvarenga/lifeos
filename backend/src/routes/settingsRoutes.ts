@@ -1,26 +1,16 @@
 import { Router } from 'express';
-import {
-  deleteAccount,
-  exportData,
-  getSettings,
-  importData,
-  resetWorkspace,
-  updateNotifications,
-  updatePassword,
-  updatePreferences,
-  updateProfile,
-} from '../controllers/settingsController';
+import { settingsController } from '../container';
 
 const router = Router();
 
-router.get('/', getSettings);
-router.patch('/profile', updateProfile);
-router.post('/password', updatePassword);
-router.patch('/preferences', updatePreferences);
-router.patch('/notifications', updateNotifications);
-router.get('/export', exportData);
-router.post('/import', importData);
-router.post('/reset', resetWorkspace);
-router.delete('/account', deleteAccount);
+router.get('/', settingsController.getSettings);
+router.patch('/profile', settingsController.updateProfile);
+router.post('/password', settingsController.updatePassword);
+router.patch('/preferences', settingsController.updatePreferences);
+router.patch('/notifications', settingsController.updateNotifications);
+router.get('/export', settingsController.exportData);
+router.post('/import', settingsController.importData);
+router.post('/reset', settingsController.resetWorkspace);
+router.delete('/account', settingsController.deleteAccount);
 
 export default router;
