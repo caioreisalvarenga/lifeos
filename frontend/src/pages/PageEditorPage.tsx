@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
-import {
 import { useI18n } from '../i18n';
+import {
   ChevronDown,
   ChevronRight,
   CircleAlert,
@@ -262,7 +262,7 @@ export function PageEditorPage() {
       const { kind, text } = await readImportFile(file);
       const imported = kind === 'pdf' ? parseSinglePageFromText(text, file.name) : (parsePagesCsv(text)[0] ?? null);
       if (!imported) {
-        setActionError('t('pages.noResultsTitle')');
+        setActionError(t('pages.noResultsTitle'));
         return;
       }
 
@@ -566,7 +566,7 @@ export function PageEditorPage() {
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-faint">
-                  {totalGoals === 0 ? 't('pageEditor.noGoals')' : t('common.completedCount', { done: completedGoals, total: totalGoals })}
+                  {totalGoals === 0 ? t('pageEditor.noGoals') : t('common.completedCount', { done: completedGoals, total: totalGoals })}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -626,7 +626,7 @@ export function PageEditorPage() {
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-faint">
-                  {pageNotes.length === 0 ? 't('pageEditor.noGoals')' : `${pageNotes.length} vinculada${pageNotes.length === 1 ? '' : 's'}.`}
+                  {pageNotes.length === 0 ? t('pageEditor.noGoals') : `${pageNotes.length} vinculada${pageNotes.length === 1 ? '' : 's'}.`}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -686,7 +686,7 @@ export function PageEditorPage() {
         title={t("pageEditor.goals")}
         description={
           totalGoals === 0
-            ? 't('pageEditor.noGoals')'
+            ? t('pageEditor.noGoals')
             : t('common.completedCount', { done: completedGoals, total: totalGoals })
         }
         size="lg"
@@ -745,13 +745,13 @@ export function PageEditorPage() {
         title={t("pageEditor.linkedNotes")}
         description={
           pageNotes.length === 0
-            ? 't('pageEditor.noGoals')'
-            : ``${pageNotes.length} ${pageNotes.length === 1 ? t('notes.countNote') : t('notes.countNotes')}``
+            ? t('pageEditor.noNotes')
+            : t('common.countNotes', { count: pageNotes.length })
         }
         size="lg"
       >
         <div className="flex items-center justify-between gap-3">
-          <p className="text-xs text-faint">t('pageEditor.linkedNotes')</p>
+          <p className="text-xs text-faint">{t('pageEditor.linkedNotes')}</p>
           <Button size="sm" onClick={handleCreateNote} loading={creatingNote}>
             {!creatingNote ? <Plus className="h-3.5 w-3.5" /> : null}
             New note
@@ -800,30 +800,30 @@ export function PageEditorPage() {
         open={!!confirmState}
         title={
           confirmState?.type === 'delete-page'
-            ? 'Delete page'
+            ? t('pages.deleteTitle')
             : confirmState?.type === 'delete-goal'
-              ? 'Delete goal'
+              ? t('goals.deleteTitle')
               : confirmState?.type === 'delete-note'
-                ? 'Delete note'
-                : 'Importar arquivo'
+                ? t('notes.deleteTitle')
+                : t('common.import')
         }
         description={
           confirmState?.type === 'delete-page'
-            ? `Excluir “${page.title}” e todas as metas dentro dela?`
+            ? t('pages.deleteDesc', { title: page.title })
             : confirmState?.type === 'delete-goal'
-              ? `Excluir “${confirmState.goal.title}”?`
+              ? t('goals.deleteDesc', { title: confirmState.goal.title })
               : confirmState?.type === 'delete-note'
-                ? `Excluir “${confirmState.note.title}”?`
-                : 't('pages.deleteDesc', { title: '' })'
+                ? t('notes.deleteDesc', { title: confirmState.note.title })
+                : t('pages.importDesc')
         }
         confirmLabel={
           confirmState?.type === 'import'
-            ? 'Importar e substituir'
+            ? t('common.import')
             : confirmState?.type === 'delete-page'
-              ? 'Delete page'
+              ? t('common.delete')
               : confirmState?.type === 'delete-goal'
-                ? 'Delete goal'
-                : 'Delete note'
+                ? t('common.delete')
+                : t('common.delete')
         }
         danger={confirmState?.type !== 'import'}
         loading={confirmLoading}

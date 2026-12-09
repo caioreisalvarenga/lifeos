@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import {
 import { useI18n } from '../i18n';
+import {
   ArrowLeft,
   CalendarDays,
   CircleAlert,
@@ -303,7 +303,7 @@ export function TrelloBoardPage() {
       });
       await refreshBoard();
     } catch (moveError) {
-      setActionError(getErrorMessage(moveError, 't('trelloBoard.saveCardError')'));
+      setActionError(getErrorMessage(moveError, t('trelloBoard.saveCardError')));
     }
   }
 
@@ -342,7 +342,7 @@ export function TrelloBoardPage() {
     return (
       <div className="mx-auto max-w-3xl px-5 py-12 sm:px-8">
         <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-5 text-sm text-red-600 dark:text-red-400">
-          <p>{error || '{t('notFound.boardTitle')}.'}</p>
+          <p>{error || t('notFound.boardTitle')}</p>
           <div className="mt-3 flex gap-3">
             <button type="button" onClick={() => void loadBoard()} className="font-medium underline">{t('common.tryAgain')}</button>
             <Link to="/trello" className="font-medium underline">Voltar</Link>

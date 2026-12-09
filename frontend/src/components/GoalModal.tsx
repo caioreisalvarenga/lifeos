@@ -7,8 +7,8 @@ import type { Goal, GoalStatus } from '../types';
 import { getErrorMessage, STATUS_OPTIONS, toDateInputValue } from '../lib/utils';
 import { Button } from './Button';
 import { Modal } from './Modal';
-import {
 import { useI18n } from '../i18n';
+import {
   parseGoalsCsv,
   parseSingleGoalFromText,
   readImportFile,
@@ -120,7 +120,7 @@ export function GoalModal({
       const { kind, text } = await readImportFile(file);
       const imported = kind === 'pdf' ? parseSingleGoalFromText(text, file.name) : (parseGoalsCsv(text)[0] ?? null);
       if (!imported) {
-        setError('t('goals.noResultsTitle')');
+        setError(t('goals.noResultsTitle'));
         return;
       }
 
@@ -149,12 +149,12 @@ export function GoalModal({
     setError(null);
 
     if (!form.title.trim()) {
-      setError('t('goalEditor.titlePlaceholder')');
+      setError(t('goalEditor.titlePlaceholder'));
       return;
     }
 
     if (!form.pageId) {
-      setError('t('sidebar.createPageBeforeGoals')');
+      setError(t('sidebar.createPageBeforeGoals'));
       return;
     }
 
@@ -193,7 +193,7 @@ export function GoalModal({
       description={
         goal
           ? 'Atualize status, prazo e progresso.'
-          : 't('goals.subtitle')'
+          : t('goals.subtitle')
       }
       size="lg"
       footer={
@@ -202,7 +202,7 @@ export function GoalModal({
             Cancel
           </Button>
           <Button type="submit" form="goal-form" loading={saving} disabled={noPages}>
-            {goal ? 't('common.save')' : 'Criar meta'}
+            {goal ? t('common.save') : 'Criar meta'}
           </Button>
         </>
       }

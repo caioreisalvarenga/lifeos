@@ -142,7 +142,7 @@ export function FslEditorPage() {
       if (timerRef.current) { window.clearTimeout(timerRef.current); timerRef.current = null; }
       await fslService.remove(itemId);
       removeItem(itemId);
-      toast.success('t('fsl.deleteTitle')');
+      toast.success(t('fsl.deleteTitle'));
       navigate('/fsl', { replace: true });
     } catch (err) {
       const msg = getErrorMessage(err, 'Could not delete the item.');

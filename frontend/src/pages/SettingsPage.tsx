@@ -341,7 +341,7 @@ export function SettingsPage() {
       const fslCount = result.imported.fslItems ?? 0;
       setSectionFeedback('data', {
         type: 'success',
-        text: `Import: ${result.imported.pages}p ${result.imported.goals}g ${result.imported.notes}n `{fslCount} item(ns) FSL.${skippedGoals}`,
+        text: `Import: ${result.imported.pages}p ${result.imported.goals}g ${result.imported.notes}n ${fslCount} FSL.${skippedGoals}`,
       });
     } catch (error) {
       setSectionFeedback('data', {
@@ -838,7 +838,7 @@ export function SettingsPage() {
                   </div>
                   <p className="text-[11px] leading-relaxed text-faint">
                     {importMode === 'replace'
-                      ? 't('settings.importReplaceHint')'
+                      ? t('settings.importReplaceHint')
                       : t('settings.importMergeHint')}
                   </p>
                   <input

@@ -6,8 +6,8 @@ import { notesService } from '../services/notes';
 import { useNotesStore } from '../store/notes';
 import { usePagesStore } from '../store/pages';
 import type { Note, NoteColor, NoteInput } from '../types';
-import {
 import { useI18n } from '../i18n';
+import {
   NOTE_COLORS,
   NOTE_COLOR_META,
   cn,
@@ -221,7 +221,7 @@ export function NoteEditorPage() {
       const { kind, text } = await readImportFile(file);
       const imported = kind === 'pdf' ? parseSingleNoteFromText(text, file.name) : (parseNotesCsv(text)[0] ?? null);
       if (!imported) {
-        setActionError('t('notes.noResultsTitle')');
+        setActionError(t('notes.noResultsTitle'));
         return;
       }
 
@@ -574,19 +574,19 @@ export function NoteEditorPage() {
         ) : null}
 
         <p className="mt-5 border-t border-line pt-3 text-[11px] leading-relaxed text-faint">
-          t('pageEditor.linkedNotes')
+          {t('pageEditor.linkedNotes')}
         </p>
       </Modal>
 
       <ConfirmDialog
         open={!!confirmState}
-        title={confirmState?.type === 'delete' ? 'Delete note' : 'Importar arquivo'}
+        title={confirmState?.type === 'delete' ? t('notes.deleteTitle') : t('common.import')}
         description={
           confirmState?.type === 'delete'
-            ? `Excluir “${note.title}”?`
-            : 't('notes.deleteDesc', { title: '' })'
+            ? t('notes.deleteDesc', { title: note.title })
+            : t('notes.importDesc')
         }
-        confirmLabel={confirmState?.type === 'delete' ? 'Delete note' : 'Importar e substituir'}
+        confirmLabel={confirmState?.type === 'delete' ? t('common.delete') : t('common.import')}
         danger={confirmState?.type !== 'import'}
         loading={confirmLoading}
         onConfirm={handleConfirmAction}

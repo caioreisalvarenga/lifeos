@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
-import {
 import { useI18n } from '../i18n';
+import {
   CalendarDays,
   ChevronRight,
   CircleAlert,
@@ -231,7 +231,7 @@ export function GoalEditorPage() {
       const { kind, text } = await readImportFile(file);
       const imported = kind === 'pdf' ? parseSingleGoalFromText(text, file.name) : (parseGoalsCsv(text)[0] ?? null);
       if (!imported) {
-        setActionError('t('goals.noResultsTitle')');
+        setActionError(t('goals.noResultsTitle'));
         return;
       }
 
