@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ChevronRight, CircleAlert, Files, Plus, StickyNote, Target } from 'lucide-react';
+import { ChevronRight, CircleAlert, ExternalLink, Files, Plus, StickyNote, Target } from 'lucide-react';
 import { EmptyState } from '../components/EmptyState';
 import { Button } from '../components/Button';
 import { GoalCard } from '../components/GoalCard';
@@ -57,6 +57,41 @@ export function DashboardPage() {
         : c.goalsLoading ? <div className="space-y-3">{[0,1,2].map((i) => <div key={i} className="h-[118px] animate-pulse rounded-xl border border-line bg-surface" />)}</div>
         : c.goals.length > 0 ? <div className="space-y-3">{c.goals.map((goal) => <GoalCard key={goal.id} goal={goal} showPage />)}</div>
         : <EmptyState icon={Target} title={t('goals.emptyTitle')} description={t('goals.emptyDesc')} className="py-12" />}
+      </section>
+
+      <section className="mt-12">
+        <div className="mb-4">
+          <div className="flex items-center gap-2"><ExternalLink className="h-4 w-4 text-accent" /><h2 className="text-sm font-semibold tracking-tight">{t('opportunities.title')}</h2></div>
+          <p className="mt-1 text-xs text-muted">{t('opportunities.subtitle')}</p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <a href="http://localhost:5174" target="_blank" rel="noreferrer" className="group rounded-xl border border-line bg-surface p-5 transition-colors hover:border-accent/40 hover:bg-surface/80">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/10 text-xl">💰</div>
+                <div>
+                  <p className="text-sm font-semibold text-ink">{t('opportunities.rendaos')}</p>
+                  <p className="mt-0.5 text-xs text-muted">{t('opportunities.rendaosDesc')}</p>
+                </div>
+              </div>
+              <ExternalLink className="h-4 w-4 text-faint transition-colors group-hover:text-accent" />
+            </div>
+            <p className="mt-4 inline-flex items-center gap-1 text-[11px] font-medium text-accent">{t('opportunities.open')}<ChevronRight className="h-3 w-3" /></p>
+          </a>
+          <a href="http://localhost:5175" target="_blank" rel="noreferrer" className="group rounded-xl border border-line bg-surface p-5 transition-colors hover:border-accent/40 hover:bg-surface/80">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-sky-500/10 text-xl">💼</div>
+                <div>
+                  <p className="text-sm font-semibold text-ink">{t('opportunities.vagaos')}</p>
+                  <p className="mt-0.5 text-xs text-muted">{t('opportunities.vagaosDesc')}</p>
+                </div>
+              </div>
+              <ExternalLink className="h-4 w-4 text-faint transition-colors group-hover:text-accent" />
+            </div>
+            <p className="mt-4 inline-flex items-center gap-1 text-[11px] font-medium text-accent">{t('opportunities.open')}<ChevronRight className="h-3 w-3" /></p>
+          </a>
+        </div>
       </section>
     </div>
   );
