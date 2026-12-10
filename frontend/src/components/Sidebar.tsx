@@ -451,6 +451,32 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         <p className="mb-1 mt-4 px-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-faint">
           {t('nav.opportunities')}
         </p>
+        <ul className="mt-1 space-y-0.5">
+          <li>
+            <a
+              href="http://localhost:5174"
+              target="_blank"
+              rel="noreferrer"
+              onClick={onClose}
+              className="group flex items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] font-medium text-muted transition-colors hover:bg-line/30 hover:text-ink"
+            >
+              <span className="flex h-4 w-4 shrink-0 items-center justify-center text-[14px] leading-none">??</span>
+              <span className="truncate">{t('opportunities.rendaos')}</span>
+            </a>
+          </li>
+          <li>
+            <a
+              href="http://localhost:5175"
+              target="_blank"
+              rel="noreferrer"
+              onClick={onClose}
+              className="group flex items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] font-medium text-muted transition-colors hover:bg-line/30 hover:text-ink"
+            >
+              <span className="flex h-4 w-4 shrink-0 items-center justify-center text-[14px] leading-none">??</span>
+              <span className="truncate">{t('opportunities.vagaos')}</span>
+            </a>
+          </li>
+        </ul>
       </nav>
 
       <div className="border-t border-line p-3">
