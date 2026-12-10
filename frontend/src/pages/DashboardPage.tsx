@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ChevronRight, CircleAlert, ExternalLink, Files, Plus, StickyNote, Target } from 'lucide-react';
+import { Briefcase, ChevronRight, CircleAlert, ExternalLink, Files, Plus, StickyNote, Target, Wallet } from 'lucide-react';
 import { EmptyState } from '../components/EmptyState';
 import { Button } from '../components/Button';
 import { GoalCard } from '../components/GoalCard';
@@ -68,7 +68,9 @@ export function DashboardPage() {
           <a href="http://localhost:5174" target="_blank" rel="noreferrer" className="group rounded-xl border border-line bg-surface p-5 transition-colors hover:border-accent/40 hover:bg-surface/80">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/10 text-xl">💰</div>
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-canvas/60 text-muted">
+                  <Wallet className="h-5 w-5" />
+                </div>
                 <div>
                   <p className="text-sm font-semibold text-ink">{t('opportunities.rendaos')}</p>
                   <p className="mt-0.5 text-xs text-muted">{t('opportunities.rendaosDesc')}</p>
@@ -81,7 +83,9 @@ export function DashboardPage() {
           <a href="http://localhost:5175" target="_blank" rel="noreferrer" className="group rounded-xl border border-line bg-surface p-5 transition-colors hover:border-accent/40 hover:bg-surface/80">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-sky-500/10 text-xl">💼</div>
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-canvas/60 text-muted">
+                  <Briefcase className="h-5 w-5" />
+                </div>
                 <div>
                   <p className="text-sm font-semibold text-ink">{t('opportunities.vagaos')}</p>
                   <p className="mt-0.5 text-xs text-muted">{t('opportunities.vagaosDesc')}</p>

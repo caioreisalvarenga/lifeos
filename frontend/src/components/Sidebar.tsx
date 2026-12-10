@@ -13,6 +13,8 @@ import {
   Settings,
   StickyNote,
   Target,
+  Wallet,
+  Briefcase,
   X,
 } from 'lucide-react';
 import { useI18n } from '../i18n';
@@ -460,7 +462,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
               onClick={onClose}
               className="group flex items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] font-medium text-muted transition-colors hover:bg-line/30 hover:text-ink"
             >
-              <span className="flex h-4 w-4 shrink-0 items-center justify-center text-[14px] leading-none">💰</span>
+              <Wallet className="h-4 w-4 shrink-0" />
               <span className="truncate">{t('opportunities.rendaos')}</span>
             </a>
           </li>
@@ -472,7 +474,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
               onClick={onClose}
               className="group flex items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] font-medium text-muted transition-colors hover:bg-line/30 hover:text-ink"
             >
-              <span className="flex h-4 w-4 shrink-0 items-center justify-center text-[14px] leading-none">💼</span>
+              <Briefcase className="h-4 w-4 shrink-0" />
               <span className="truncate">{t('opportunities.vagaos')}</span>
             </a>
           </li>
